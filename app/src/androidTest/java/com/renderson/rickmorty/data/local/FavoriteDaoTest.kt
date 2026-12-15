@@ -8,6 +8,9 @@ import app.cash.turbine.test
 import com.renderson.rickmorty.core.database.AppDatabase
 import com.renderson.rickmorty.data.local.dao.FavoriteDao
 import com.renderson.rickmorty.data.local.entity.FavoriteCharacterEntity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -82,6 +85,25 @@ class FavoriteDaoTest {
         dao.observeIds().test {
             assertEquals(setOf(4, 9), awaitItem().toSet())
         }
+    }
+
+    @Test
+    fun toggleAlternaEntreFavoritoENaoFavorito() = runTest {
+        assertTrue(dao.toggle(entity(id = 7, addedAt = 10)))
+        assertTrue(dao.isFavorite(7))
+
+        assertFalse(dao.toggle(entity(id = 7, addedAt = 20)))
+        assertFalse(dao.isFavorite(7))
+    }
+
+    @Test
+    fun togglesConcorrentesNaoDuplicamNemPerdemEstado() = runTest {
+        // Número par de toques simultâneos deve terminar no estado inicial.
+        coroutineScope {
+            repeat(10) { launch(Dispatchers.IO) { dao.toggle(entity(id = 3, addedAt = 10)) } }
+        }
+
+        assertFalse(dao.isFavorite(3))
     }
 
     private fun entity(

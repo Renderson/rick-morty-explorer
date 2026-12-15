@@ -33,13 +33,7 @@ class FavoritesRepositoryImpl @Inject constructor(
     }
 
     override suspend fun toggleFavorite(character: Character): Boolean =
-        if (dao.isFavorite(character.id)) {
-            removeFavorite(character.id)
-            false
-        } else {
-            addFavorite(character)
-            true
-        }
+        dao.toggle(character.toFavoriteEntity(addedAt = clock.now()))
 }
 
 /** Fonte de tempo injetável (facilita testes determinísticos). */

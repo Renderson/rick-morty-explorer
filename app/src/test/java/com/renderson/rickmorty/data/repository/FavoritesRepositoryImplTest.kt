@@ -33,21 +33,18 @@ class FavoritesRepositoryImplTest {
     }
 
     @Test
-    fun `toggle adiciona quando nao e favorito`() = runTest {
-        coEvery { dao.isFavorite(5) } returns false
+    fun `toggle delega para a transacao do DAO com o snapshot e o horario`() = runTest {
+        coEvery { dao.toggle(any()) } returns true
 
         assertTrue(repository.toggleFavorite(character(5)))
-        coVerify { dao.upsert(any()) }
-        coVerify(exactly = 0) { dao.delete(any()) }
+        coVerify(exactly = 1) { dao.toggle(character(5).toFavoriteEntity(addedAt = 1_000L)) }
     }
 
     @Test
-    fun `toggle remove quando ja e favorito`() = runTest {
-        coEvery { dao.isFavorite(5) } returns true
+    fun `toggle repassa o resultado de remocao`() = runTest {
+        coEvery { dao.toggle(any()) } returns false
 
         assertFalse(repository.toggleFavorite(character(5)))
-        coVerify { dao.delete(5) }
-        coVerify(exactly = 0) { dao.upsert(any()) }
     }
 
     @Test

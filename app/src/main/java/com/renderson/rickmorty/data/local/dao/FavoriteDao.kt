@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.renderson.rickmorty.data.local.entity.FavoriteCharacterEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -28,4 +29,18 @@ interface FavoriteDao {
 
     @Query("DELETE FROM favorite_characters WHERE id = :id")
     suspend fun delete(id: Int)
+
+    /**
+     * Alterna o favorito numa única transação: toques rápidos repetidos não intercalam
+     * "consultar" e "gravar". Retorna `true` se o personagem passou a ser favorito.
+     */
+    @Transaction
+    suspend fun toggle(entity: FavoriteCharacterEntity): Boolean =
+        if (isFavorite(entity.id)) {
+            delete(entity.id)
+            false
+        } else {
+            upsert(entity)
+            true
+        }
 }

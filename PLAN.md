@@ -20,7 +20,7 @@ Marque cada etapa ao concluir. Cada etapa = 1 commit (ou o indicado).
   `feat(detail): character detail screen with ui states`
 - [x] **7. Favoritos (Room)** Entity/DAO com snapshot do personagem, `FavoritesRepository`, coração na lista e no detalhe, tela de favoritos.
   `feat(data): persist favorites with Room` + `feat(favorites): toggle favorite and favorites screen`
-- [ ] **8. Robustez** Rotação/ciclo de vida, cancelamento de busca, previews, `contentDescription`.
+- [x] **8. Robustez** Rotação/ciclo de vida, cancelamento de busca, previews, `contentDescription`.
   `refactor: harden state handling and lifecycle behavior`
 - [ ] **9. Opcionais (se sobrar tempo, um commit cada)** filtro por status; cache offline da última lista;
   acessibilidade (TalkBack, fontes ampliadas).

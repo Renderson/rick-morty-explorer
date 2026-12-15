@@ -16,6 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.renderson.rickmorty.R
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Surface
+import com.renderson.rickmorty.core.ui.theme.RickMortyTheme
+import com.renderson.rickmorty.presentation.common.ThemePreviews
 
 /**
  * Coração de favorito. [characterName] entra na descrição de acessibilidade
@@ -47,6 +51,19 @@ fun FavoriteButton(
                 },
                 tint = if (favorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun FavoriteButtonPreview() {
+    RickMortyTheme {
+        Surface {
+            Row {
+                FavoriteButton(isFavorite = false, onToggle = {}, characterName = "Rick Sanchez")
+                FavoriteButton(isFavorite = true, onToggle = {}, characterName = "Rick Sanchez")
+            }
         }
     }
 }

@@ -125,4 +125,20 @@ class CharacterDetailViewModelTest {
 
         assertEquals(emptyList<Any>(), favorites.favorites.value)
     }
+
+    @Test
+    fun `retry em sequencia cancela o carregamento anterior`() = runTest(mainRule.testDispatcher) {
+        repository.delayMs = { 1_000 }
+        val viewModel = createViewModel()
+        runCurrent() // 1ª carga em voo
+
+        viewModel.onRetry()
+        runCurrent() // 2ª carga em voo; a 1ª é cancelada
+        viewModel.onRetry()
+        advanceUntilIdle()
+
+        assertEquals(Content(character(42)), viewModel.uiState.value)
+        assertEquals(3, repository.characterCalls.size)
+        assertEquals(2, repository.cancelledCharacterCalls.size)
+    }
 }

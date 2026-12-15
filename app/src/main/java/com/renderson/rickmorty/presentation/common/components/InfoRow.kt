@@ -16,6 +16,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Movie
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material3.Card
+import com.renderson.rickmorty.core.ui.theme.RickMortyTheme
+import com.renderson.rickmorty.presentation.common.ThemePreviews
 
 /** Linha de informação com ícone, rótulo e valor (lidos juntos pelo TalkBack). */
 @Composable
@@ -66,5 +72,20 @@ fun SectionHeader(icon: ImageVector, title: String, modifier: Modifier = Modifie
     ) {
         Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Text(text = title, style = MaterialTheme.typography.titleSmall)
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun InfoRowPreview() {
+    RickMortyTheme {
+        Card {
+            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                SectionHeader(icon = Icons.Outlined.Movie, title = "Aparece em 51 episódios", modifier = Modifier.padding(16.dp))
+                InfoRow(icon = Icons.Outlined.Public, label = "Origem", value = "Earth (C-137)")
+                InfoDivider()
+                InfoRow(icon = Icons.Outlined.Public, label = "Localização atual", value = "Citadel of Ricks")
+            }
+        }
     }
 }

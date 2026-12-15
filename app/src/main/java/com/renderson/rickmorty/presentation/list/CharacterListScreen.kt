@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -25,11 +25,12 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +39,8 @@ import com.renderson.rickmorty.core.common.AppError
 import com.renderson.rickmorty.core.ui.theme.RickMortyTheme
 import com.renderson.rickmorty.domain.model.Character
 import com.renderson.rickmorty.presentation.common.PreviewCharacters
+import com.renderson.rickmorty.presentation.common.ScreenPreviews
+import com.renderson.rickmorty.presentation.common.ThemePreviews
 import com.renderson.rickmorty.presentation.common.components.AppTopBar
 import com.renderson.rickmorty.presentation.common.components.CharacterCardList
 import com.renderson.rickmorty.presentation.common.components.ErrorFooter
@@ -45,6 +48,8 @@ import com.renderson.rickmorty.presentation.common.components.ErrorView
 import com.renderson.rickmorty.presentation.common.components.LoadingFooter
 import com.renderson.rickmorty.presentation.common.components.LoadingView
 import com.renderson.rickmorty.presentation.common.components.MessageView
+import com.renderson.rickmorty.presentation.common.components.fullWidthItem
+import kotlinx.coroutines.flow.filter
 import com.renderson.rickmorty.presentation.common.message
 
 @Composable
@@ -162,11 +167,11 @@ private fun CharacterList(
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
     onToggleFavorite: (Character) -> Unit,
-    listState: LazyListState = rememberLazyListState(),
+    gridState: LazyGridState = rememberLazyGridState(),
 ) {
     val shouldLoadMore by remember {
         derivedStateOf {
-            val layout = listState.layoutInfo
+            val layout = gridState.layoutInfo
             val lastVisible = layout.visibleItemsInfo.lastOrNull()?.index ?: return@derivedStateOf false
             lastVisible >= layout.totalItemsCount - 1 - LOAD_MORE_THRESHOLD
         }
@@ -175,19 +180,26 @@ private fun CharacterList(
     LaunchedEffect(shouldLoadMore, state.characters.size) {
         if (shouldLoadMore) onLoadMore()
     }
+    // Rolar a lista tira o foco da busca e fecha o teclado.
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(gridState) {
+        snapshotFlow { gridState.isScrollInProgress }
+            .filter { it }
+            .collect { focusManager.clearFocus() }
+    }
 
     CharacterCardList(
         characters = state.characters,
         isFavorite = { it in state.favoriteIds },
         onCharacterClick = onCharacterClick,
         onToggleFavorite = onToggleFavorite,
-        state = listState,
+        state = gridState,
     ) {
         when {
-            state.isLoadingMore -> item(key = "footer-loading", contentType = "footer") {
+            state.isLoadingMore -> fullWidthItem(key = "footer-loading", contentType = "footer") {
                 LoadingFooter()
             }
-            state.loadMoreError != null -> item(key = "footer-error", contentType = "footer") {
+            state.loadMoreError != null -> fullWidthItem(key = "footer-error", contentType = "footer") {
                 ErrorFooter(message = state.loadMoreError.message(), onRetry = onRetryLoadMore)
             }
         }
@@ -197,7 +209,8 @@ private fun CharacterList(
 /** Quantos itens antes do fim a próxima página começa a ser pedida. */
 private const val LOAD_MORE_THRESHOLD = 4
 
-@Preview(showBackground = true)
+@ScreenPreviews
+@ThemePreviews
 @Composable
 private fun ContentPreview() {
     RickMortyTheme {
@@ -219,7 +232,7 @@ private fun ContentPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 private fun EmptyPreview() {
     RickMortyTheme {
@@ -236,13 +249,30 @@ private fun EmptyPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@ScreenPreviews
 @Composable
 private fun ErrorPreview() {
     RickMortyTheme {
         CharacterListContent(
             state = CharacterListUiState.Error(AppError.Network),
             query = "",
+            onQueryChange = {},
+            onCharacterClick = {},
+            onRetry = {},
+            onLoadMore = {},
+            onRetryLoadMore = {},
+            onToggleFavorite = {},
+        )
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun LoadingPreview() {
+    RickMortyTheme {
+        CharacterListContent(
+            state = CharacterListUiState.Loading,
+            query = "rick",
             onQueryChange = {},
             onCharacterClick = {},
             onRetry = {},

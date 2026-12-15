@@ -15,13 +15,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.renderson.rickmorty.R
 import com.renderson.rickmorty.core.ui.theme.RickMortyTheme
 import com.renderson.rickmorty.domain.model.Character
 import com.renderson.rickmorty.presentation.common.PreviewCharacters
+import com.renderson.rickmorty.presentation.common.ThemePreviews
 
 /** Card de personagem usado na lista e nos favoritos: imagem, nome, status e coração. */
 @Composable
@@ -36,7 +38,11 @@ fun CharacterCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(CardShape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(
+                role = Role.Button,
+                onClickLabel = stringResource(R.string.action_open_details),
+                onClick = onClick,
+            ),
         shape = CardShape,
     ) {
         Row(
@@ -73,15 +79,19 @@ fun CharacterCard(
 
 private val CardShape = RoundedCornerShape(16.dp)
 
-@Preview
+@ThemePreviews
 @Composable
 private fun CharacterCardPreview() {
     RickMortyTheme {
-        CharacterCard(
-            character = PreviewCharacters.first(),
-            isFavorite = true,
-            onClick = {},
-            onToggleFavorite = {},
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            PreviewCharacters.forEachIndexed { index, character ->
+                CharacterCard(
+                    character = character,
+                    isFavorite = index == 0,
+                    onClick = {},
+                    onToggleFavorite = {},
+                )
+            }
+        }
     }
 }

@@ -7,6 +7,7 @@ import com.renderson.rickmorty.domain.model.CharacterStatus
 import com.renderson.rickmorty.domain.model.Origin
 import com.renderson.rickmorty.domain.repository.CharacterRepository
 import kotlinx.coroutines.delay
+import kotlin.coroutines.cancellation.CancellationException
 
 /** Repositório programável: [pageHandler] decide a resposta e [calls] registra as chamadas. */
 class FakeCharacterRepository : CharacterRepository {
@@ -14,6 +15,9 @@ class FakeCharacterRepository : CharacterRepository {
     data class Call(val page: Int, val name: String?, val status: CharacterStatus?)
 
     val calls = mutableListOf<Call>()
+
+    /** Chamadas canceladas antes de responder (ex.: busca substituída por outra). */
+    val cancelledCalls = mutableListOf<Call>()
 
     /** Atraso simulado de rede (tempo virtual). */
     var delayMs: (Call) -> Long = { 0L }
@@ -25,15 +29,26 @@ class FakeCharacterRepository : CharacterRepository {
     override suspend fun getCharacters(page: Int, name: String?, status: CharacterStatus?): AppResult<CharacterPage> {
         val call = Call(page, name, status)
         calls += call
-        delay(delayMs(call))
+        try {
+            delay(delayMs(call))
+        } catch (e: CancellationException) {
+            cancelledCalls += call
+            throw e
+        }
         return pageHandler(call)
     }
 
     val characterCalls = mutableListOf<Int>()
+    val cancelledCharacterCalls = mutableListOf<Int>()
 
     override suspend fun getCharacter(id: Int): AppResult<Character> {
         characterCalls += id
-        delay(delayMs(Call(page = 0, name = null, status = null)))
+        try {
+            delay(delayMs(Call(page = 0, name = null, status = null)))
+        } catch (e: CancellationException) {
+            cancelledCharacterCalls += id
+            throw e
+        }
         return characterHandler(id)
     }
 }

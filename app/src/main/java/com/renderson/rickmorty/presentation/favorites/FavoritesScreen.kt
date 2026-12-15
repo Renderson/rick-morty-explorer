@@ -9,12 +9,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.renderson.rickmorty.R
 import com.renderson.rickmorty.core.ui.theme.RickMortyTheme
 import com.renderson.rickmorty.presentation.common.PreviewCharacters
+import com.renderson.rickmorty.presentation.common.ScreenPreviews
+import com.renderson.rickmorty.presentation.common.ThemePreviews
 import com.renderson.rickmorty.presentation.common.components.AppTopBar
 import com.renderson.rickmorty.presentation.common.components.CharacterCardList
 import com.renderson.rickmorty.presentation.common.components.LoadingView
@@ -68,7 +69,8 @@ fun FavoritesContent(
     }
 }
 
-@Preview(showBackground = true)
+@ScreenPreviews
+@ThemePreviews
 @Composable
 private fun ContentPreview() {
     RickMortyTheme {
@@ -80,7 +82,7 @@ private fun ContentPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@ScreenPreviews
 @Composable
 private fun EmptyPreview() {
     RickMortyTheme {

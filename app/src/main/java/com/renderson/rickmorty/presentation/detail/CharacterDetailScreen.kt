@@ -1,7 +1,11 @@
 package com.renderson.rickmorty.presentation.detail
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
@@ -30,7 +34,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,6 +56,8 @@ import com.renderson.rickmorty.presentation.common.genderLabel
 import com.renderson.rickmorty.presentation.common.message
 import com.renderson.rickmorty.presentation.common.placeLabel
 import com.renderson.rickmorty.presentation.common.PreviewCharacters
+import com.renderson.rickmorty.presentation.common.ScreenPreviews
+import com.renderson.rickmorty.presentation.common.ThemePreviews
 
 @Composable
 fun CharacterDetailScreen(
@@ -111,41 +117,78 @@ fun CharacterDetailContent(
     }
 }
 
+/**
+ * Coluna única no celular em retrato; em telas largas (paisagem, tablet) a imagem fica
+ * à esquerda e as informações à direita, cada lado com sua rolagem.
+ */
 @Composable
 private fun CharacterDetails(character: Character, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        CharacterImage(
-            imageUrl = character.imageUrl,
-            contentDescription = stringResource(R.string.detail_image_description, character.name),
-            shape = RoundedCornerShape(24.dp),
-            modifier = Modifier
-                .widthIn(max = 320.dp)
-                .fillMaxWidth()
-                .aspectRatio(1f),
-        )
-
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = character.name,
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() },
-            )
-            StatusBadge(character.status)
+    BoxWithConstraints(modifier = modifier) {
+        if (maxWidth >= TwoPaneMinWidth) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+            ) {
+                DetailColumn(modifier = Modifier.weight(0.4f)) { CharacterHeader(character) }
+                DetailColumn(modifier = Modifier.weight(0.6f)) {
+                    InfoCard(character)
+                    EpisodesCard(character.episodeIds)
+                }
+            }
+        } else {
+            DetailColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+                CharacterHeader(character)
+                InfoCard(character)
+                EpisodesCard(character.episodeIds)
+            }
         }
-
-        InfoCard(character)
-        EpisodesCard(character.episodeIds)
     }
 }
+
+@Composable
+private fun DetailColumn(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
+            .verticalScroll(rememberScrollState())
+            .padding(vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        content = content,
+    )
+}
+
+@Composable
+private fun CharacterHeader(character: Character) {
+    CharacterImage(
+        imageUrl = character.imageUrl,
+        contentDescription = stringResource(R.string.detail_image_description, character.name),
+        shape = RoundedCornerShape(24.dp),
+        modifier = Modifier
+            .widthIn(max = 320.dp)
+            .fillMaxWidth()
+            .aspectRatio(1f),
+    )
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = character.name,
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
+        StatusBadge(character.status)
+    }
+}
+
+private val TwoPaneMinWidth = 600.dp
 
 @Composable
 private fun InfoCard(character: Character) {
@@ -192,7 +235,8 @@ private fun EpisodesCard(episodeIds: List<Int>) {
     }
 }
 
-@Preview(showBackground = true, heightDp = 1100)
+@ScreenPreviews
+@ThemePreviews
 @Composable
 private fun ContentPreview() {
     RickMortyTheme {
@@ -205,12 +249,25 @@ private fun ContentPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 private fun ErrorPreview() {
     RickMortyTheme {
         CharacterDetailContent(
             state = CharacterDetailUiState.Error(AppError.Http(404)),
+            onBack = {},
+            onRetry = {},
+            onToggleFavorite = {},
+        )
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun LoadingPreview() {
+    RickMortyTheme {
+        CharacterDetailContent(
+            state = CharacterDetailUiState.Loading,
             onBack = {},
             onRetry = {},
             onToggleFavorite = {},

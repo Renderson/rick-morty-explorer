@@ -14,6 +14,8 @@
 
     <!-- Ações -->
     <string name="action_retry">Tentar novamente</string>
+    <string name="action_open_details">Ver detalhes</string>
+    <string name="loading">Carregando</string>
 
     <!-- Lista e busca -->
     <string name="search_placeholder">Buscar por nome</string>

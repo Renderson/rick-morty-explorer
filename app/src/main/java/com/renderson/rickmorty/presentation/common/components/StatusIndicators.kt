@@ -21,6 +21,9 @@ import androidx.compose.ui.unit.dp
 import com.renderson.rickmorty.domain.model.CharacterStatus
 import com.renderson.rickmorty.presentation.common.color
 import com.renderson.rickmorty.presentation.common.labelRes
+import androidx.compose.foundation.layout.Column
+import com.renderson.rickmorty.core.ui.theme.RickMortyTheme
+import com.renderson.rickmorty.presentation.common.ThemePreviews
 
 /** Bolinha colorida do status (decorativa: o texto do status sempre acompanha). */
 @Composable
@@ -71,6 +74,21 @@ fun StatusBadge(status: CharacterStatus, modifier: Modifier = Modifier) {
         ) {
             StatusDot(status, size = 10.dp)
             Text(text = stringResource(status.labelRes), style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun StatusIndicatorsPreview() {
+    RickMortyTheme {
+        Surface {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                CharacterStatus.entries.forEach { status ->
+                    StatusLabel(status = status, supportingText = "Human")
+                    StatusBadge(status = status)
+                }
+            }
         }
     }
 }

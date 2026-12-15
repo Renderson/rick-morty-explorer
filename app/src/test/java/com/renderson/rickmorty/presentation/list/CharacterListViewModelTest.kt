@@ -250,4 +250,67 @@ class CharacterListViewModelTest {
         assertEquals(20, viewModel.content.characters.size)
         assertEquals(1, repository.calls.size)
     }
+
+    @Test
+    fun `nova busca cancela a requisicao em andamento da busca anterior`() = runTest(mainRule.testDispatcher) {
+        repository.delayMs = { if (it.name == "morty") 5_000 else 0 }
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onQueryChange("morty")
+        advanceTimeBy(SEARCH_DEBOUNCE_MS + 100) // requisição de "morty" em voo
+        viewModel.onQueryChange("rick")
+        advanceUntilIdle()
+
+        assertEquals(listOf(FakeCharacterRepository.Call(1, "morty", null)), repository.cancelledCalls)
+        assertEquals("rick", viewModel.content.query)
+    }
+
+    @Test
+    fun `nova busca cancela a paginacao em andamento e descarta o resultado`() = runTest(mainRule.testDispatcher) {
+        repository.delayMs = { if (it.page == 2) 5_000 else 0 }
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onLoadMore()
+        runCurrent()
+        assertTrue(viewModel.content.isLoadingMore)
+
+        viewModel.onQueryChange("rick")
+        advanceUntilIdle()
+
+        assertEquals(listOf(FakeCharacterRepository.Call(2, null, null)), repository.cancelledCalls)
+        assertEquals("rick", viewModel.content.query)
+        assertEquals(20, viewModel.content.characters.size)
+        assertEquals(false, viewModel.content.isLoadingMore)
+    }
+
+    @Test
+    fun `pagina da busca antiga carregada durante o debounce nao se mistura a nova busca`() =
+        runTest(mainRule.testDispatcher) {
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            viewModel.onQueryChange("rick")
+            viewModel.onLoadMore() // usuário ainda rolando a lista antiga enquanto digita
+            advanceUntilIdle()
+
+            assertEquals(listOf(1, 2, 1), repository.calls.map { it.page })
+            assertEquals("rick", repository.calls.last().name)
+            assertEquals("rick", viewModel.content.query)
+            assertEquals((1..20).toList(), viewModel.content.characters.map { it.id })
+        }
+
+    @Test
+    fun `query e restaurada do SavedStateHandle apos morte de processo`() = runTest(mainRule.testDispatcher) {
+        val savedState = SavedStateHandle(mapOf("query" to "summer"))
+        val viewModel = createViewModel(savedState)
+        advanceUntilIdle()
+
+        assertEquals("summer", viewModel.query.value)
+        assertEquals(FakeCharacterRepository.Call(1, "summer", null), repository.calls.single())
+
+        viewModel.onQueryChange("beth")
+        assertEquals("beth", savedState.get<String>("query"))
+    }
 }
