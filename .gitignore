@@ -21,3 +21,6 @@ local.properties
 captures/
 .externalNativeBuild/
 .cxx/
+
+# Claude Code (local)
+.claude/settings.local.json
