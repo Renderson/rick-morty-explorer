@@ -14,6 +14,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import coil.request.CachePolicy
 import coil.request.ImageRequest
 
 /**
@@ -33,6 +34,7 @@ fun CharacterImage(
         model = ImageRequest.Builder(LocalContext.current)
             .data(imageUrl)
             .crossfade(true)
+            .memoryCachePolicy(CachePolicy.ENABLED)
             .build(),
         contentDescription = contentDescription,
         error = fallback,
