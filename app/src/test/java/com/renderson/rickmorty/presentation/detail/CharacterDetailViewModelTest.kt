@@ -8,6 +8,7 @@ import com.renderson.rickmorty.presentation.detail.CharacterDetailUiState.Conten
 import com.renderson.rickmorty.presentation.detail.CharacterDetailUiState.Error
 import com.renderson.rickmorty.presentation.detail.CharacterDetailUiState.Loading
 import com.renderson.rickmorty.testutil.FakeCharacterRepository
+import com.renderson.rickmorty.testutil.FakeFavoritesRepository
 import com.renderson.rickmorty.testutil.MainDispatcherRule
 import com.renderson.rickmorty.testutil.character
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,9 +26,11 @@ class CharacterDetailViewModelTest {
     val mainRule = MainDispatcherRule()
 
     private val repository = FakeCharacterRepository()
+    private val favorites = FakeFavoritesRepository()
 
     private fun createViewModel(id: Int = 42) = CharacterDetailViewModel(
         repository = repository,
+        favoritesRepository = favorites,
         savedStateHandle = SavedStateHandle(mapOf(CharacterDetailViewModel.ARG_CHARACTER_ID to id)),
     )
 
@@ -83,6 +86,43 @@ class CharacterDetailViewModelTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun `sem argumento de id falha rapido`() {
-        CharacterDetailViewModel(repository, SavedStateHandle())
+        CharacterDetailViewModel(repository, favorites, SavedStateHandle())
+    }
+
+    @Test
+    fun `Content indica se o personagem ja e favorito`() = runTest(mainRule.testDispatcher) {
+        favorites.addFavorite(character(42))
+        val viewModel = createViewModel(id = 42)
+        advanceUntilIdle()
+
+        assertEquals(Content(character(42), isFavorite = true), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `onToggleFavorite salva e remove o personagem carregado`() = runTest(mainRule.testDispatcher) {
+        val viewModel = createViewModel(id = 42)
+        advanceUntilIdle()
+
+        viewModel.onToggleFavorite()
+        advanceUntilIdle()
+        assertEquals(listOf(character(42)), favorites.favorites.value)
+        assertEquals(true, (viewModel.uiState.value as Content).isFavorite)
+
+        viewModel.onToggleFavorite()
+        advanceUntilIdle()
+        assertEquals(emptyList<Any>(), favorites.favorites.value)
+        assertEquals(false, (viewModel.uiState.value as Content).isFavorite)
+    }
+
+    @Test
+    fun `onToggleFavorite e ignorado enquanto nao ha conteudo`() = runTest(mainRule.testDispatcher) {
+        repository.characterHandler = { AppResult.Failure(AppError.Network) }
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onToggleFavorite()
+        advanceUntilIdle()
+
+        assertEquals(emptyList<Any>(), favorites.favorites.value)
     }
 }

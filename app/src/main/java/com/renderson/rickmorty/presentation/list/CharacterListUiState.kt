@@ -18,6 +18,8 @@ sealed interface CharacterListUiState {
         val isLoadingMore: Boolean = false,
         val loadMoreError: AppError? = null,
         val endReached: Boolean = false,
+        /** Ids favoritados (vêm do banco local, combinados com a lista remota). */
+        val favoriteIds: Set<Int> = emptySet(),
     ) : CharacterListUiState {
         val canLoadMore: Boolean get() = !endReached && !isLoadingMore && loadMoreError == null
     }

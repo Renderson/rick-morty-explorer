@@ -1,5 +1,6 @@
 package com.renderson.rickmorty.presentation.common.components
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -13,13 +14,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.renderson.rickmorty.R
 
-/** Top bar padrão das telas. Com [onBack], mostra o botão de voltar. */
+/** Top bar padrão das telas. Com [onBack], mostra o botão de voltar; [actions] vão à direita. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppTopBar(
     title: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
         modifier = modifier,
@@ -34,5 +36,6 @@ fun AppTopBar(
                 }
             }
         },
+        actions = actions,
     )
 }

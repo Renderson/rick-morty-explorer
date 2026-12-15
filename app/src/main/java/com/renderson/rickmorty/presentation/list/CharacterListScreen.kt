@@ -1,15 +1,11 @@
 package com.renderson.rickmorty.presentation.list
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -40,7 +36,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.renderson.rickmorty.R
 import com.renderson.rickmorty.core.common.AppError
 import com.renderson.rickmorty.core.ui.theme.RickMortyTheme
+import com.renderson.rickmorty.domain.model.Character
+import com.renderson.rickmorty.presentation.common.PreviewCharacters
 import com.renderson.rickmorty.presentation.common.components.AppTopBar
+import com.renderson.rickmorty.presentation.common.components.CharacterCardList
 import com.renderson.rickmorty.presentation.common.components.ErrorFooter
 import com.renderson.rickmorty.presentation.common.components.ErrorView
 import com.renderson.rickmorty.presentation.common.components.LoadingFooter
@@ -65,6 +64,7 @@ fun CharacterListScreen(
         onRetry = viewModel::onRetry,
         onLoadMore = viewModel::onLoadMore,
         onRetryLoadMore = viewModel::onRetryLoadMore,
+        onToggleFavorite = viewModel::onToggleFavorite,
         modifier = modifier,
     )
 }
@@ -79,6 +79,7 @@ fun CharacterListContent(
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
+    onToggleFavorite: (Character) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -118,6 +119,7 @@ fun CharacterListContent(
                                 onCharacterClick = onCharacterClick,
                                 onLoadMore = onLoadMore,
                                 onRetryLoadMore = onRetryLoadMore,
+                                onToggleFavorite = onToggleFavorite,
                             )
                         }
                 }
@@ -159,6 +161,7 @@ private fun CharacterList(
     onCharacterClick: (Int) -> Unit,
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
+    onToggleFavorite: (Character) -> Unit,
     listState: LazyListState = rememberLazyListState(),
 ) {
     val shouldLoadMore by remember {
@@ -173,15 +176,13 @@ private fun CharacterList(
         if (shouldLoadMore) onLoadMore()
     }
 
-    LazyColumn(
+    CharacterCardList(
+        characters = state.characters,
+        isFavorite = { it in state.favoriteIds },
+        onCharacterClick = onCharacterClick,
+        onToggleFavorite = onToggleFavorite,
         state = listState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(items = state.characters, key = { it.id }, contentType = { "character" }) { character ->
-            CharacterListItem(character = character, onClick = { onCharacterClick(character.id) })
-        }
         when {
             state.isLoadingMore -> item(key = "footer-loading", contentType = "footer") {
                 LoadingFooter()
@@ -205,6 +206,7 @@ private fun ContentPreview() {
                 query = "",
                 characters = PreviewCharacters,
                 loadMoreError = AppError.Network,
+                favoriteIds = setOf(1),
             ),
             query = "",
             onQueryChange = {},
@@ -212,6 +214,7 @@ private fun ContentPreview() {
             onRetry = {},
             onLoadMore = {},
             onRetryLoadMore = {},
+            onToggleFavorite = {},
         )
     }
 }
@@ -228,6 +231,7 @@ private fun EmptyPreview() {
             onRetry = {},
             onLoadMore = {},
             onRetryLoadMore = {},
+            onToggleFavorite = {},
         )
     }
 }
@@ -244,6 +248,7 @@ private fun ErrorPreview() {
             onRetry = {},
             onLoadMore = {},
             onRetryLoadMore = {},
+            onToggleFavorite = {},
         )
     }
 }

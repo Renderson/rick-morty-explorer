@@ -10,6 +10,7 @@ import com.renderson.rickmorty.presentation.list.CharacterListUiState.Error
 import com.renderson.rickmorty.presentation.list.CharacterListUiState.Loading
 import com.renderson.rickmorty.presentation.list.CharacterListViewModel.Companion.SEARCH_DEBOUNCE_MS
 import com.renderson.rickmorty.testutil.FakeCharacterRepository
+import com.renderson.rickmorty.testutil.FakeFavoritesRepository
 import com.renderson.rickmorty.testutil.MainDispatcherRule
 import com.renderson.rickmorty.testutil.character
 import com.renderson.rickmorty.testutil.page
@@ -32,9 +33,10 @@ class CharacterListViewModelTest {
     val mainRule = MainDispatcherRule()
 
     private val repository = FakeCharacterRepository()
+    private val favorites = FakeFavoritesRepository()
 
     private fun createViewModel(savedState: SavedStateHandle = SavedStateHandle()) =
-        CharacterListViewModel(repository, savedState)
+        CharacterListViewModel(repository, favorites, savedState)
 
     private val CharacterListViewModel.content get() = uiState.value as Content
 
@@ -219,5 +221,33 @@ class CharacterListViewModelTest {
         advanceUntilIdle()
 
         assertEquals(FakeCharacterRepository.Call(2, "rick", null), repository.calls.last())
+    }
+
+    @Test
+    fun `favoritos do banco aparecem no Content e acompanham mudancas`() = runTest(mainRule.testDispatcher) {
+        favorites.addFavorite(character(3))
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        assertEquals(setOf(3), viewModel.content.favoriteIds)
+
+        favorites.addFavorite(character(5))
+        advanceUntilIdle()
+        assertEquals(setOf(3, 5), viewModel.content.favoriteIds)
+    }
+
+    @Test
+    fun `onToggleFavorite alterna o favorito sem recarregar a lista`() = runTest(mainRule.testDispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onToggleFavorite(character(2))
+        advanceUntilIdle()
+        assertEquals(setOf(2), viewModel.content.favoriteIds)
+
+        viewModel.onToggleFavorite(character(2))
+        advanceUntilIdle()
+        assertEquals(emptySet<Int>(), viewModel.content.favoriteIds)
+        assertEquals(20, viewModel.content.characters.size)
+        assertEquals(1, repository.calls.size)
     }
 }

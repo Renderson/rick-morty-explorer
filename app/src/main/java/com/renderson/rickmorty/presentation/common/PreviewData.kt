@@ -1,4 +1,4 @@
-package com.renderson.rickmorty.presentation.list
+package com.renderson.rickmorty.presentation.common
 
 import com.renderson.rickmorty.domain.model.Character
 import com.renderson.rickmorty.domain.model.CharacterStatus

@@ -1,4 +1,4 @@
-package com.renderson.rickmorty.presentation.list
+package com.renderson.rickmorty.presentation.common.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,13 +21,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.renderson.rickmorty.core.ui.theme.RickMortyTheme
 import com.renderson.rickmorty.domain.model.Character
-import com.renderson.rickmorty.presentation.common.components.CharacterImage
-import com.renderson.rickmorty.presentation.common.components.StatusLabel
+import com.renderson.rickmorty.presentation.common.PreviewCharacters
 
+/** Card de personagem usado na lista e nos favoritos: imagem, nome, status e coração. */
 @Composable
-fun CharacterListItem(
+fun CharacterCard(
     character: Character,
+    isFavorite: Boolean,
     onClick: () -> Unit,
+    onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -38,7 +40,7 @@ fun CharacterListItem(
         shape = CardShape,
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -60,6 +62,11 @@ fun CharacterListItem(
                 )
                 StatusLabel(status = character.status, supportingText = character.species)
             }
+            FavoriteButton(
+                isFavorite = isFavorite,
+                onToggle = onToggleFavorite,
+                characterName = character.name,
+            )
         }
     }
 }
@@ -68,6 +75,13 @@ private val CardShape = RoundedCornerShape(16.dp)
 
 @Preview
 @Composable
-private fun CharacterListItemPreview() {
-    RickMortyTheme { CharacterListItem(character = PreviewCharacters.first(), onClick = {}) }
+private fun CharacterCardPreview() {
+    RickMortyTheme {
+        CharacterCard(
+            character = PreviewCharacters.first(),
+            isFavorite = true,
+            onClick = {},
+            onToggleFavorite = {},
+        )
+    }
 }

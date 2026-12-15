@@ -18,7 +18,7 @@ Marque cada etapa ao concluir. Cada etapa = 1 commit (ou o indicado).
   `feat(list): character list with pagination, search and ui states`
 - [x] **6. Tela de detalhe** ViewModel via `SavedStateHandle`; status, espécie, gênero, origem, localização, episódios.
   `feat(detail): character detail screen with ui states`
-- [ ] **7. Favoritos (Room)** Entity/DAO com snapshot do personagem, `FavoritesRepository`, coração na lista e no detalhe, tela de favoritos.
+- [x] **7. Favoritos (Room)** Entity/DAO com snapshot do personagem, `FavoritesRepository`, coração na lista e no detalhe, tela de favoritos.
   `feat(data): persist favorites with Room` + `feat(favorites): toggle favorite and favorites screen`
 - [ ] **8. Robustez** Rotação/ciclo de vida, cancelamento de busca, previews, `contentDescription`.
   `refactor: harden state handling and lifecycle behavior`

@@ -1,41 +1,68 @@
 package com.renderson.rickmorty.presentation.favorites
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.renderson.rickmorty.R
 import com.renderson.rickmorty.core.ui.theme.RickMortyTheme
+import com.renderson.rickmorty.presentation.common.PreviewCharacters
 import com.renderson.rickmorty.presentation.common.components.AppTopBar
+import com.renderson.rickmorty.presentation.common.components.CharacterCardList
+import com.renderson.rickmorty.presentation.common.components.LoadingView
+import com.renderson.rickmorty.presentation.common.components.MessageView
 
-/** Placeholder de favoritos; persistência com Room e listagem vêm na Etapa 7. */
 @Composable
 fun FavoritesScreen(
-    @Suppress("UNUSED_PARAMETER") onCharacterClick: (Int) -> Unit,
+    onCharacterClick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: FavoritesViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    FavoritesContent(
+        state = state,
+        onCharacterClick = onCharacterClick,
+        onRemoveFavorite = viewModel::onRemoveFavorite,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun FavoritesContent(
+    state: FavoritesUiState,
+    onCharacterClick: (Int) -> Unit,
+    onRemoveFavorite: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier,
         topBar = { AppTopBar(title = stringResource(R.string.title_favorites)) },
     ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(R.string.placeholder_favorites),
-                style = MaterialTheme.typography.bodyLarge,
+        val contentModifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+        when (state) {
+            FavoritesUiState.Loading -> LoadingView(contentModifier)
+            FavoritesUiState.Empty -> MessageView(
+                icon = Icons.Outlined.FavoriteBorder,
+                title = stringResource(R.string.favorites_empty_title),
+                description = stringResource(R.string.favorites_empty_description),
+                modifier = contentModifier,
+            )
+            is FavoritesUiState.Content -> CharacterCardList(
+                characters = state.characters,
+                isFavorite = { true },
+                onCharacterClick = onCharacterClick,
+                onToggleFavorite = { onRemoveFavorite(it.id) },
+                modifier = contentModifier,
             )
         }
     }
@@ -43,6 +70,20 @@ fun FavoritesScreen(
 
 @Preview(showBackground = true)
 @Composable
-private fun FavoritesScreenPreview() {
-    RickMortyTheme { FavoritesScreen(onCharacterClick = {}) }
+private fun ContentPreview() {
+    RickMortyTheme {
+        FavoritesContent(
+            state = FavoritesUiState.Content(PreviewCharacters),
+            onCharacterClick = {},
+            onRemoveFavorite = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun EmptyPreview() {
+    RickMortyTheme {
+        FavoritesContent(state = FavoritesUiState.Empty, onCharacterClick = {}, onRemoveFavorite = {})
+    }
 }

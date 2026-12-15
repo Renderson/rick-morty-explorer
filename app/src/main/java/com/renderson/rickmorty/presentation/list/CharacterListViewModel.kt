@@ -4,7 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.renderson.rickmorty.core.common.AppResult
+import com.renderson.rickmorty.domain.model.Character
 import com.renderson.rickmorty.domain.repository.CharacterRepository
+import com.renderson.rickmorty.domain.repository.FavoritesRepository
 import com.renderson.rickmorty.presentation.list.CharacterListUiState.Content
 import com.renderson.rickmorty.presentation.list.CharacterListUiState.Empty
 import com.renderson.rickmorty.presentation.list.CharacterListUiState.Error
@@ -25,10 +27,12 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Lista de personagens com busca por nome e paginação manual (via `info.next`).
+ * Lista de personagens com busca por nome e paginação manual (via `info.next`),
+ * combinada com os ids favoritados do banco local.
  *
  * Fluxo: query → debounce → trim/distinct → (+ retry) → flatMapLatest { páginas da query }.
  * O `flatMapLatest` cancela a busca/paginação anterior assim que uma nova query chega.
@@ -37,6 +41,7 @@ import javax.inject.Inject
 @HiltViewModel
 class CharacterListViewModel @Inject constructor(
     private val repository: CharacterRepository,
+    private val favoritesRepository: FavoritesRepository,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -55,6 +60,9 @@ class CharacterListViewModel @Inject constructor(
         .distinctUntilChanged()
         .combine(retryTrigger) { query, _ -> query }
         .flatMapLatest { query -> pagesFor(query) }
+        .combine(favoritesRepository.observeFavoriteIds()) { state, favoriteIds ->
+            if (state is Content) state.copy(favoriteIds = favoriteIds) else state
+        }
         // Eagerly: os dados carregados sobrevivem enquanto a tela está em segundo plano
         // (com WhileSubscribed a paginação recomeçaria da página 1 ao voltar).
         .stateIn(viewModelScope, SharingStarted.Eagerly, Loading)
@@ -80,6 +88,10 @@ class CharacterListViewModel @Inject constructor(
         if (state is Content && state.loadMoreError != null && !state.isLoadingMore) {
             loadMoreRequests.trySend(Unit)
         }
+    }
+
+    fun onToggleFavorite(character: Character) {
+        viewModelScope.launch { favoritesRepository.toggleFavorite(character) }
     }
 
     private fun pagesFor(query: String): Flow<CharacterListUiState> = flow {

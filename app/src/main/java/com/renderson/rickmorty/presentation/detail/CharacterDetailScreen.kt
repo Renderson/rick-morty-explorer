@@ -41,6 +41,7 @@ import com.renderson.rickmorty.domain.model.Character
 import com.renderson.rickmorty.presentation.common.components.AppTopBar
 import com.renderson.rickmorty.presentation.common.components.CharacterImage
 import com.renderson.rickmorty.presentation.common.components.ErrorView
+import com.renderson.rickmorty.presentation.common.components.FavoriteButton
 import com.renderson.rickmorty.presentation.common.components.InfoDivider
 import com.renderson.rickmorty.presentation.common.components.InfoRow
 import com.renderson.rickmorty.presentation.common.components.LabelChip
@@ -50,7 +51,7 @@ import com.renderson.rickmorty.presentation.common.components.StatusBadge
 import com.renderson.rickmorty.presentation.common.genderLabel
 import com.renderson.rickmorty.presentation.common.message
 import com.renderson.rickmorty.presentation.common.placeLabel
-import com.renderson.rickmorty.presentation.list.PreviewCharacters
+import com.renderson.rickmorty.presentation.common.PreviewCharacters
 
 @Composable
 fun CharacterDetailScreen(
@@ -63,6 +64,7 @@ fun CharacterDetailScreen(
         state = state,
         onBack = onBack,
         onRetry = viewModel::onRetry,
+        onToggleFavorite = viewModel::onToggleFavorite,
         modifier = modifier,
     )
 }
@@ -72,6 +74,7 @@ fun CharacterDetailContent(
     state: CharacterDetailUiState,
     onBack: () -> Unit,
     onRetry: () -> Unit,
+    onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -81,6 +84,15 @@ fun CharacterDetailContent(
                 title = (state as? CharacterDetailUiState.Content)?.character?.name
                     ?: stringResource(R.string.title_detail),
                 onBack = onBack,
+                actions = {
+                    if (state is CharacterDetailUiState.Content) {
+                        FavoriteButton(
+                            isFavorite = state.isFavorite,
+                            onToggle = onToggleFavorite,
+                            characterName = state.character.name,
+                        )
+                    }
+                },
             )
         },
     ) { padding ->
@@ -185,9 +197,10 @@ private fun EpisodesCard(episodeIds: List<Int>) {
 private fun ContentPreview() {
     RickMortyTheme {
         CharacterDetailContent(
-            state = CharacterDetailUiState.Content(PreviewCharacters.first()),
+            state = CharacterDetailUiState.Content(PreviewCharacters.first(), isFavorite = true),
             onBack = {},
             onRetry = {},
+            onToggleFavorite = {},
         )
     }
 }
@@ -200,6 +213,7 @@ private fun ErrorPreview() {
             state = CharacterDetailUiState.Error(AppError.Http(404)),
             onBack = {},
             onRetry = {},
+            onToggleFavorite = {},
         )
     }
 }
