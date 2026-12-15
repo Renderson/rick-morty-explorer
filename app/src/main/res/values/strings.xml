@@ -26,6 +26,23 @@
     <string name="status_dead">Morto</string>
     <string name="status_unknown">Desconhecido</string>
 
+    <!-- Detalhe -->
+    <string name="detail_image_description">Imagem de %1$s</string>
+    <string name="detail_species">Espécie</string>
+    <string name="detail_type">Tipo</string>
+    <string name="detail_gender">Gênero</string>
+    <string name="detail_origin">Origem</string>
+    <string name="detail_location">Localização atual</string>
+    <string name="detail_episode_label">Ep. %1$d</string>
+    <plurals name="detail_episode_count">
+        <item quantity="one">Aparece em %1$d episódio</item>
+        <item quantity="other">Aparece em %1$d episódios</item>
+    </plurals>
+    <string name="gender_female">Feminino</string>
+    <string name="gender_male">Masculino</string>
+    <string name="gender_genderless">Sem gênero</string>
+    <string name="value_unknown">Desconhecido</string>
+
     <!-- Erros -->
     <string name="error_title">Não foi possível carregar</string>
     <string name="error_network">Sem conexão com a internet. Verifique sua rede e tente de novo.</string>
@@ -36,5 +53,4 @@
 
     <!-- Placeholders (removidos nas próximas etapas) -->
     <string name="placeholder_favorites">Seus personagens favoritos aparecerão aqui.</string>
-    <string name="placeholder_detail">Detalhes do personagem #%1$d</string>
 </resources>

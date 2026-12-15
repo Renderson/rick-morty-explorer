@@ -29,7 +29,13 @@ class FakeCharacterRepository : CharacterRepository {
         return pageHandler(call)
     }
 
-    override suspend fun getCharacter(id: Int): AppResult<Character> = characterHandler(id)
+    val characterCalls = mutableListOf<Int>()
+
+    override suspend fun getCharacter(id: Int): AppResult<Character> {
+        characterCalls += id
+        delay(delayMs(Call(page = 0, name = null, status = null)))
+        return characterHandler(id)
+    }
 }
 
 fun character(id: Int, name: String = "Character $id") = Character(

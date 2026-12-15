@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.toRoute
 import com.renderson.rickmorty.presentation.detail.CharacterDetailScreen
 import com.renderson.rickmorty.presentation.favorites.FavoritesScreen
 import com.renderson.rickmorty.presentation.list.CharacterListScreen
@@ -40,12 +39,9 @@ fun AppNavHost(
                 modifier = topLevelModifier,
             )
         }
-        composable<Route.CharacterDetail> { entry ->
-            val route = entry.toRoute<Route.CharacterDetail>()
-            CharacterDetailScreen(
-                characterId = route.characterId,
-                onBack = { navController.navigateUp() },
-            )
+        composable<Route.CharacterDetail> {
+            // O id chega ao CharacterDetailViewModel pelo SavedStateHandle.
+            CharacterDetailScreen(onBack = { navController.navigateUp() })
         }
     }
 }

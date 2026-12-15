@@ -16,7 +16,7 @@ Marque cada etapa ao concluir. Cada etapa = 1 commit (ou o indicado).
 - [x] **5. Tela de lista** `CharacterListViewModel` (UiState: Loading/Content/Empty/Error), paginação manual via
   `info.next`, busca com debounce + `flatMapLatest`, retry, rodapé de carregando/erro de paginação. Testes do ViewModel.
   `feat(list): character list with pagination, search and ui states`
-- [ ] **6. Tela de detalhe** ViewModel via `SavedStateHandle`; status, espécie, gênero, origem, localização, episódios.
+- [x] **6. Tela de detalhe** ViewModel via `SavedStateHandle`; status, espécie, gênero, origem, localização, episódios.
   `feat(detail): character detail screen with ui states`
 - [ ] **7. Favoritos (Room)** Entity/DAO com snapshot do personagem, `FavoritesRepository`, coração na lista e no detalhe, tela de favoritos.
   `feat(data): persist favorites with Room` + `feat(favorites): toggle favorite and favorites screen`
