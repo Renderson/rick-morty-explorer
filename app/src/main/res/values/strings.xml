@@ -22,6 +22,10 @@
     <string name="search_clear">Limpar busca</string>
     <string name="list_empty_title">Nenhum personagem encontrado</string>
     <string name="list_empty_search">Não há resultados para \"%1$s\".</string>
+    <string name="list_empty_status">Não há personagens com status \"%1$s\".</string>
+    <string name="list_empty_search_status">Não há resultados para \"%1$s\" com status \"%2$s\".</string>
+    <string name="filter_all">Todos</string>
+    <string name="filter_clear">Limpar filtros</string>
 
     <!-- Status -->
     <string name="status_alive">Vivo</string>

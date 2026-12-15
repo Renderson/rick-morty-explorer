@@ -38,9 +38,11 @@ import com.renderson.rickmorty.R
 import com.renderson.rickmorty.core.common.AppError
 import com.renderson.rickmorty.core.ui.theme.RickMortyTheme
 import com.renderson.rickmorty.domain.model.Character
+import com.renderson.rickmorty.domain.model.CharacterStatus
 import com.renderson.rickmorty.presentation.common.PreviewCharacters
 import com.renderson.rickmorty.presentation.common.ScreenPreviews
 import com.renderson.rickmorty.presentation.common.ThemePreviews
+import com.renderson.rickmorty.presentation.common.labelRes
 import com.renderson.rickmorty.presentation.common.components.AppTopBar
 import com.renderson.rickmorty.presentation.common.components.CharacterCardList
 import com.renderson.rickmorty.presentation.common.components.ErrorFooter
@@ -60,11 +62,15 @@ fun CharacterListScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
+    val statusFilter by viewModel.statusFilter.collectAsStateWithLifecycle()
 
     CharacterListContent(
         state = state,
         query = query,
+        statusFilter = statusFilter,
         onQueryChange = viewModel::onQueryChange,
+        onStatusFilterChange = viewModel::onStatusFilterChange,
+        onClearFilters = viewModel::onClearFilters,
         onCharacterClick = onCharacterClick,
         onRetry = viewModel::onRetry,
         onLoadMore = viewModel::onLoadMore,
@@ -79,7 +85,10 @@ fun CharacterListScreen(
 fun CharacterListContent(
     state: CharacterListUiState,
     query: String,
+    statusFilter: CharacterStatus?,
     onQueryChange: (String) -> Unit,
+    onStatusFilterChange: (CharacterStatus?) -> Unit,
+    onClearFilters: () -> Unit,
     onCharacterClick: (Int) -> Unit,
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
@@ -103,6 +112,11 @@ fun CharacterListContent(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             )
+            StatusFilterRow(
+                selected = statusFilter,
+                onSelect = onStatusFilterChange,
+                modifier = Modifier.fillMaxWidth(),
+            )
             Box(modifier = Modifier.weight(1f)) {
                 when (state) {
                     CharacterListUiState.Loading -> LoadingView()
@@ -110,15 +124,13 @@ fun CharacterListContent(
                     is CharacterListUiState.Empty -> MessageView(
                         icon = Icons.Outlined.PersonSearch,
                         title = stringResource(R.string.list_empty_title),
-                        description = if (state.query.isNotEmpty()) {
-                            stringResource(R.string.list_empty_search, state.query)
-                        } else {
-                            null
-                        },
+                        description = emptyDescription(state),
+                        actionLabel = if (state.hasFilters) stringResource(R.string.filter_clear) else null,
+                        onAction = onClearFilters,
                     )
                     is CharacterListUiState.Content ->
-                        // Nova busca → novo estado de scroll (começa do topo).
-                        key(state.query) {
+                        // Nova busca ou filtro → novo estado de scroll (começa do topo).
+                        key(state.query, state.status) {
                             CharacterList(
                                 state = state,
                                 onCharacterClick = onCharacterClick,
@@ -130,6 +142,18 @@ fun CharacterListContent(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun emptyDescription(state: CharacterListUiState.Empty): String? {
+    val status = state.status?.let { stringResource(it.labelRes) }
+    return when {
+        state.query.isNotEmpty() && status != null ->
+            stringResource(R.string.list_empty_search_status, state.query, status)
+        state.query.isNotEmpty() -> stringResource(R.string.list_empty_search, state.query)
+        status != null -> stringResource(R.string.list_empty_status, status)
+        else -> null
     }
 }
 
@@ -222,7 +246,10 @@ private fun ContentPreview() {
                 favoriteIds = setOf(1),
             ),
             query = "",
+            statusFilter = null,
             onQueryChange = {},
+            onStatusFilterChange = {},
+            onClearFilters = {},
             onCharacterClick = {},
             onRetry = {},
             onLoadMore = {},
@@ -237,9 +264,12 @@ private fun ContentPreview() {
 private fun EmptyPreview() {
     RickMortyTheme {
         CharacterListContent(
-            state = CharacterListUiState.Empty(query = "xyz"),
+            state = CharacterListUiState.Empty(query = "xyz", status = CharacterStatus.DEAD),
             query = "xyz",
+            statusFilter = CharacterStatus.DEAD,
             onQueryChange = {},
+            onStatusFilterChange = {},
+            onClearFilters = {},
             onCharacterClick = {},
             onRetry = {},
             onLoadMore = {},
@@ -256,7 +286,10 @@ private fun ErrorPreview() {
         CharacterListContent(
             state = CharacterListUiState.Error(AppError.Network),
             query = "",
+            statusFilter = null,
             onQueryChange = {},
+            onStatusFilterChange = {},
+            onClearFilters = {},
             onCharacterClick = {},
             onRetry = {},
             onLoadMore = {},
@@ -273,7 +306,10 @@ private fun LoadingPreview() {
         CharacterListContent(
             state = CharacterListUiState.Loading,
             query = "rick",
+            statusFilter = null,
             onQueryChange = {},
+            onStatusFilterChange = {},
+            onClearFilters = {},
             onCharacterClick = {},
             onRetry = {},
             onLoadMore = {},

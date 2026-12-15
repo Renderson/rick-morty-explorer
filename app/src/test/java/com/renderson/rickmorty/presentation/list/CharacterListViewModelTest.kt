@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.renderson.rickmorty.core.common.AppError
 import com.renderson.rickmorty.core.common.AppResult
 import com.renderson.rickmorty.domain.model.CharacterPage
+import com.renderson.rickmorty.domain.model.CharacterStatus
 import com.renderson.rickmorty.presentation.list.CharacterListUiState.Content
 import com.renderson.rickmorty.presentation.list.CharacterListUiState.Empty
 import com.renderson.rickmorty.presentation.list.CharacterListUiState.Error
@@ -312,5 +313,92 @@ class CharacterListViewModelTest {
 
         viewModel.onQueryChange("beth")
         assertEquals("beth", savedState.get<String>("query"))
+    }
+
+    @Test
+    fun `filtro de status recarrega da primeira pagina sem debounce`() = runTest(mainRule.testDispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onStatusFilterChange(CharacterStatus.DEAD)
+        runCurrent() // sem esperar o debounce da busca
+
+        assertEquals(FakeCharacterRepository.Call(1, null, CharacterStatus.DEAD), repository.calls.last())
+        advanceUntilIdle()
+        assertEquals(CharacterStatus.DEAD, viewModel.content.status)
+        assertEquals(CharacterStatus.DEAD, viewModel.statusFilter.value)
+    }
+
+    @Test
+    fun `filtro e busca sao combinados inclusive na paginacao`() = runTest(mainRule.testDispatcher) {
+        val viewModel = createViewModel()
+        viewModel.onStatusFilterChange(CharacterStatus.ALIVE)
+        viewModel.onQueryChange("rick")
+        advanceUntilIdle()
+
+        viewModel.onLoadMore()
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(
+                FakeCharacterRepository.Call(1, "rick", CharacterStatus.ALIVE),
+                FakeCharacterRepository.Call(2, "rick", CharacterStatus.ALIVE),
+            ),
+            repository.calls.takeLast(2),
+        )
+        assertEquals(40, viewModel.content.characters.size)
+    }
+
+    @Test
+    fun `trocar o filtro cancela a paginacao em andamento`() = runTest(mainRule.testDispatcher) {
+        repository.delayMs = { if (it.page == 2) 5_000 else 0 }
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.onLoadMore()
+        runCurrent()
+
+        viewModel.onStatusFilterChange(CharacterStatus.UNKNOWN)
+        advanceUntilIdle()
+
+        assertEquals(listOf(FakeCharacterRepository.Call(2, null, null)), repository.cancelledCalls)
+        assertEquals(CharacterStatus.UNKNOWN, viewModel.content.status)
+        assertEquals(20, viewModel.content.characters.size)
+    }
+
+    @Test
+    fun `resultado vazio com filtro guarda o status e limpar filtros recarrega tudo`() =
+        runTest(mainRule.testDispatcher) {
+            repository.pageHandler = {
+                if (it.status != null) AppResult.Success(CharacterPage.EMPTY) else AppResult.Success(page(it.page))
+            }
+            val viewModel = createViewModel()
+            viewModel.onQueryChange("xyz")
+            viewModel.onStatusFilterChange(CharacterStatus.DEAD)
+            advanceUntilIdle()
+
+            val empty = viewModel.uiState.value as Empty
+            assertEquals(Empty("xyz", CharacterStatus.DEAD), empty)
+            assertTrue(empty.hasFilters)
+
+            viewModel.onClearFilters()
+            advanceUntilIdle()
+
+            assertEquals("", viewModel.query.value)
+            assertNull(viewModel.statusFilter.value)
+            assertEquals(FakeCharacterRepository.Call(1, null, null), repository.calls.last())
+            assertEquals(20, viewModel.content.characters.size)
+        }
+
+    @Test
+    fun `filtro e restaurado do SavedStateHandle e salvo pelo nome do enum`() = runTest(mainRule.testDispatcher) {
+        val savedState = SavedStateHandle(mapOf("status" to "ALIVE"))
+        val viewModel = createViewModel(savedState)
+        assertEquals(CharacterStatus.ALIVE, viewModel.statusFilter.value)
+        advanceUntilIdle()
+
+        assertEquals(FakeCharacterRepository.Call(1, null, CharacterStatus.ALIVE), repository.calls.single())
+
+        viewModel.onStatusFilterChange(null)
+        assertNull(savedState.get<String>("status"))
     }
 }
