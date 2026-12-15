@@ -38,6 +38,11 @@ class ErrorMappingTest {
     }
 
     @Test
+    fun `429 e identificado como limite de requisicoes`() {
+        assertTrue((httpException(429).toAppError() as AppError.Http).isRateLimited)
+    }
+
+    @Test
     fun `outras excecoes viram Unknown preservando a causa`() {
         val cause = SerializationException("json invalido")
 

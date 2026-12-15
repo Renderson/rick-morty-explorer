@@ -1,0 +1,223 @@
+package com.renderson.rickmorty.presentation.list
+
+import androidx.lifecycle.SavedStateHandle
+import com.renderson.rickmorty.core.common.AppError
+import com.renderson.rickmorty.core.common.AppResult
+import com.renderson.rickmorty.domain.model.CharacterPage
+import com.renderson.rickmorty.presentation.list.CharacterListUiState.Content
+import com.renderson.rickmorty.presentation.list.CharacterListUiState.Empty
+import com.renderson.rickmorty.presentation.list.CharacterListUiState.Error
+import com.renderson.rickmorty.presentation.list.CharacterListUiState.Loading
+import com.renderson.rickmorty.presentation.list.CharacterListViewModel.Companion.SEARCH_DEBOUNCE_MS
+import com.renderson.rickmorty.testutil.FakeCharacterRepository
+import com.renderson.rickmorty.testutil.MainDispatcherRule
+import com.renderson.rickmorty.testutil.character
+import com.renderson.rickmorty.testutil.page
+import app.cash.turbine.test
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class CharacterListViewModelTest {
+
+    @get:Rule
+    val mainRule = MainDispatcherRule()
+
+    private val repository = FakeCharacterRepository()
+
+    private fun createViewModel(savedState: SavedStateHandle = SavedStateHandle()) =
+        CharacterListViewModel(repository, savedState)
+
+    private val CharacterListViewModel.content get() = uiState.value as Content
+
+    @Test
+    fun `carga inicial emite Loading e depois Content com a primeira pagina`() = runTest(mainRule.testDispatcher) {
+        val viewModel = createViewModel()
+
+        viewModel.uiState.test {
+            assertEquals(Loading, awaitItem())
+            val content = awaitItem() as Content
+            assertEquals(20, content.characters.size)
+            assertEquals("", content.query)
+            assertTrue(content.canLoadMore)
+        }
+        assertEquals(listOf(FakeCharacterRepository.Call(1, null, null)), repository.calls)
+    }
+
+    @Test
+    fun `falha na primeira pagina emite Error e retry recarrega`() = runTest(mainRule.testDispatcher) {
+        repository.pageHandler = { AppResult.Failure(AppError.Network) }
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        assertEquals(Error(AppError.Network), viewModel.uiState.value)
+
+        repository.pageHandler = { AppResult.Success(page(it.page)) }
+        viewModel.uiState.test {
+            skipItems(1) // Error atual
+            viewModel.onRetry()
+            assertEquals(Loading, awaitItem())
+            assertEquals(20, (awaitItem() as Content).characters.size)
+        }
+        assertEquals(2, repository.calls.size)
+    }
+
+    @Test
+    fun `resultado vazio emite Empty com a query`() = runTest(mainRule.testDispatcher) {
+        repository.pageHandler = { AppResult.Success(CharacterPage.EMPTY) }
+        val viewModel = createViewModel()
+
+        viewModel.onQueryChange("xyz")
+        advanceUntilIdle()
+
+        assertEquals(Empty("xyz"), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `onLoadMore acrescenta a proxima pagina ate o fim`() = runTest(mainRule.testDispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onLoadMore()
+        advanceUntilIdle()
+        assertEquals(40, viewModel.content.characters.size)
+        assertTrue(viewModel.content.canLoadMore)
+
+        viewModel.onLoadMore()
+        advanceUntilIdle()
+        assertEquals(60, viewModel.content.characters.size)
+        assertTrue(viewModel.content.endReached)
+
+        viewModel.onLoadMore() // fim: não deve chamar o repositório
+        advanceUntilIdle()
+        assertEquals(listOf(1, 2, 3), repository.calls.map { it.page })
+    }
+
+    @Test
+    fun `rodape mostra carregando durante a paginacao`() = runTest(mainRule.testDispatcher) {
+        repository.delayMs = { if (it.page > 1) 1_000 else 0 }
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onLoadMore()
+        runCurrent()
+        assertTrue(viewModel.content.isLoadingMore)
+
+        viewModel.onLoadMore() // ignorado enquanto carrega
+        advanceUntilIdle()
+        assertEquals(listOf(1, 2), repository.calls.map { it.page })
+        assertEquals(false, viewModel.content.isLoadingMore)
+    }
+
+    @Test
+    fun `erro na paginacao mantem itens e permite retry da pagina`() = runTest(mainRule.testDispatcher) {
+        repository.pageHandler = { call ->
+            if (call.page == 2) AppResult.Failure(AppError.Http(500)) else AppResult.Success(page(call.page))
+        }
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onLoadMore()
+        advanceUntilIdle()
+        assertEquals(20, viewModel.content.characters.size)
+        assertEquals(AppError.Http(500), viewModel.content.loadMoreError)
+
+        viewModel.onLoadMore() // não tenta sozinho enquanto há erro no rodapé
+        advanceUntilIdle()
+        assertEquals(2, repository.calls.size)
+
+        repository.pageHandler = { AppResult.Success(page(it.page)) }
+        viewModel.onRetryLoadMore()
+        advanceUntilIdle()
+        assertEquals(40, viewModel.content.characters.size)
+        assertNull(viewModel.content.loadMoreError)
+        assertEquals(listOf(1, 2, 2), repository.calls.map { it.page })
+    }
+
+    @Test
+    fun `busca aplica debounce e consulta apenas o ultimo texto`() = runTest(mainRule.testDispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        repository.calls.clear()
+
+        viewModel.onQueryChange("r")
+        advanceTimeBy(100)
+        viewModel.onQueryChange("ri")
+        advanceTimeBy(100)
+        viewModel.onQueryChange("rick")
+        assertEquals("rick", viewModel.query.value) // campo atualiza na hora
+
+        advanceTimeBy(SEARCH_DEBOUNCE_MS - 1)
+        runCurrent()
+        assertTrue(repository.calls.isEmpty())
+
+        advanceUntilIdle()
+        assertEquals(listOf(FakeCharacterRepository.Call(1, "rick", null)), repository.calls)
+        assertEquals("rick", viewModel.content.query)
+    }
+
+    @Test
+    fun `nova busca cancela a anterior em andamento`() = runTest(mainRule.testDispatcher) {
+        repository.delayMs = { if (it.name == "morty") 5_000 else 0 }
+        repository.pageHandler = { call ->
+            AppResult.Success(CharacterPage(listOf(character(1, name = call.name ?: "")), null, 1))
+        }
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onQueryChange("morty")
+        advanceTimeBy(SEARCH_DEBOUNCE_MS + 1_000) // busca por "morty" em andamento
+        assertEquals(Loading, viewModel.uiState.value)
+
+        viewModel.onQueryChange("rick")
+        advanceUntilIdle()
+
+        assertEquals("rick", viewModel.content.characters.single().name)
+        assertEquals("rick", viewModel.content.query)
+    }
+
+    @Test
+    fun `query e aparada e espacos nao disparam nova busca`() = runTest(mainRule.testDispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onQueryChange("   ")
+        advanceUntilIdle()
+        assertEquals(1, repository.calls.size)
+
+        viewModel.onQueryChange("  rick  ")
+        advanceUntilIdle()
+        assertEquals("rick", repository.calls.last().name)
+    }
+
+    @Test
+    fun `limpar a busca recarrega sem debounce`() = runTest(mainRule.testDispatcher) {
+        val viewModel = createViewModel(SavedStateHandle(mapOf("query" to "rick")))
+        advanceUntilIdle()
+        assertEquals("rick", repository.calls.single().name)
+
+        viewModel.onQueryChange("")
+        runCurrent()
+
+        assertEquals(null, repository.calls.last().name)
+    }
+
+    @Test
+    fun `paginacao continua com a mesma query`() = runTest(mainRule.testDispatcher) {
+        val viewModel = createViewModel()
+        viewModel.onQueryChange("rick")
+        advanceUntilIdle()
+
+        viewModel.onLoadMore()
+        advanceUntilIdle()
+
+        assertEquals(FakeCharacterRepository.Call(2, "rick", null), repository.calls.last())
+    }
+}

@@ -13,7 +13,7 @@ Marque cada etapa ao concluir. Cada etapa = 1 commit (ou o indicado).
 - [x] **4. Domínio e repositório** Modelos (`Character`, `Origin`, `CharacterStatus`, `CharacterPage`),
   `CharacterRepository`, mappers, wrapper de resultado e mapeamento de erros (sem rede, HTTP, desconhecido). Testes.
   `feat(domain): add models, repository contract and error mapping`
-- [ ] **5. Tela de lista** `CharacterListViewModel` (UiState: Loading/Content/Empty/Error), paginação manual via
+- [x] **5. Tela de lista** `CharacterListViewModel` (UiState: Loading/Content/Empty/Error), paginação manual via
   `info.next`, busca com debounce + `flatMapLatest`, retry, rodapé de carregando/erro de paginação. Testes do ViewModel.
   `feat(list): character list with pagination, search and ui states`
 - [ ] **6. Tela de detalhe** ViewModel via `SavedStateHandle`; status, espécie, gênero, origem, localização, episódios.

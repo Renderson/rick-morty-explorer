@@ -12,9 +12,29 @@
     <string name="title_favorites">Favoritos</string>
     <string name="title_detail">Detalhes</string>
 
+    <!-- Ações -->
+    <string name="action_retry">Tentar novamente</string>
+
+    <!-- Lista e busca -->
+    <string name="search_placeholder">Buscar por nome</string>
+    <string name="search_clear">Limpar busca</string>
+    <string name="list_empty_title">Nenhum personagem encontrado</string>
+    <string name="list_empty_search">Não há resultados para \"%1$s\".</string>
+
+    <!-- Status -->
+    <string name="status_alive">Vivo</string>
+    <string name="status_dead">Morto</string>
+    <string name="status_unknown">Desconhecido</string>
+
+    <!-- Erros -->
+    <string name="error_title">Não foi possível carregar</string>
+    <string name="error_network">Sem conexão com a internet. Verifique sua rede e tente de novo.</string>
+    <string name="error_http">O servidor respondeu com erro (%1$d). Tente de novo em instantes.</string>
+    <string name="error_rate_limited">Muitas requisições em pouco tempo. Aguarde alguns segundos e tente de novo.</string>
+    <string name="error_not_found">O conteúdo não foi encontrado.</string>
+    <string name="error_unknown">Algo deu errado. Tente de novo.</string>
+
     <!-- Placeholders (removidos nas próximas etapas) -->
-    <string name="placeholder_list">A lista de personagens aparecerá aqui.</string>
-    <string name="placeholder_open_sample_detail">Abrir detalhe de exemplo</string>
     <string name="placeholder_favorites">Seus personagens favoritos aparecerão aqui.</string>
     <string name="placeholder_detail">Detalhes do personagem #%1$d</string>
 </resources>
