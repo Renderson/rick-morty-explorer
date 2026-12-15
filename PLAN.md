@@ -10,7 +10,7 @@ Marque cada etapa ao concluir. Cada etapa = 1 commit (ou o indicado).
 - [x] **3. Camada remota** `RickAndMortyApi` (`GET /character?page&name&status`, `GET /character/{id}`),
   DTOs serializáveis, módulo Hilt de rede. 404 em busca sem resultado = lista vazia. Testes com MockWebServer.
   `feat(data): add Retrofit API, DTOs and network module`
-- [ ] **4. Domínio e repositório** Modelos (`Character`, `Origin`, `CharacterStatus`, `CharacterPage`),
+- [x] **4. Domínio e repositório** Modelos (`Character`, `Origin`, `CharacterStatus`, `CharacterPage`),
   `CharacterRepository`, mappers, wrapper de resultado e mapeamento de erros (sem rede, HTTP, desconhecido). Testes.
   `feat(domain): add models, repository contract and error mapping`
 - [ ] **5. Tela de lista** `CharacterListViewModel` (UiState: Loading/Content/Empty/Error), paginação manual via
