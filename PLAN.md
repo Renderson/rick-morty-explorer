@@ -7,7 +7,7 @@ Marque cada etapa ao concluir. Cada etapa = 1 commit (ou o indicado).
   (pendente do usuário: gerar o Gradle wrapper e validar o Gradle Sync no Android Studio)
 - [x] **2. Tema e navegação** Tema Material 3, `NavHost` com lista/detalhe/favoritos e bottom bar.
   `feat(ui): add theme and navigation skeleton`
-- [ ] **3. Camada remota** `RickAndMortyApi` (`GET /character?page&name&status`, `GET /character/{id}`),
+- [x] **3. Camada remota** `RickAndMortyApi` (`GET /character?page&name&status`, `GET /character/{id}`),
   DTOs serializáveis, módulo Hilt de rede. 404 em busca sem resultado = lista vazia. Testes com MockWebServer.
   `feat(data): add Retrofit API, DTOs and network module`
 - [ ] **4. Domínio e repositório** Modelos (`Character`, `Origin`, `CharacterStatus`, `CharacterPage`),
