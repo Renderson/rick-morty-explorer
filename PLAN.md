@@ -24,7 +24,7 @@ Marque cada etapa ao concluir. Cada etapa = 1 commit (ou o indicado).
   `refactor: harden state handling and lifecycle behavior`
 - [x] **9. Opcionais (se sobrar tempo, um commit cada)** filtro por status; cache offline da última lista;
   acessibilidade (TalkBack, fontes ampliadas).
-- [ ] **10. Entrega** README final (como rodar, decisões e trade-offs, limitações, próximos passos); opcional CI.
+- [x] **10. Entrega** README final (como rodar, decisões e trade-offs, limitações, próximos passos); opcional CI.
   `docs: finalize README with decisions and limitations`
 
 ## Decisões a justificar no README
