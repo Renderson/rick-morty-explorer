@@ -33,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -222,7 +224,10 @@ private fun EpisodesCard(episodeIds: List<Int>) {
                 title = pluralStringResource(R.plurals.detail_episode_count, episodeIds.size, episodeIds.size),
             )
             if (episodeIds.isNotEmpty()) {
+                // Um único item para o TalkBack em vez de um por episódio (há personagens com 50+).
+                val episodesDescription = stringResource(R.string.detail_episode_list, episodeIds.joinToString(", "))
                 FlowRow(
+                    modifier = Modifier.clearAndSetSemantics { contentDescription = episodesDescription },
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {

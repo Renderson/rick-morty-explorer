@@ -140,6 +140,7 @@ class CharacterListViewModel @Inject constructor(
             characters = first.characters.distinctBy { it.id },
             endReached = nextPage == null,
             staleBecause = first.staleBecause,
+            totalCount = first.totalCount,
         )
         emit(content)
 

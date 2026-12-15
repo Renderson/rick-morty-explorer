@@ -424,4 +424,13 @@ class CharacterListViewModelTest {
         assertNull(viewModel.content.staleBecause)
         assertTrue(viewModel.content.canLoadMore)
     }
+
+    @Test
+    fun `Content traz o total de resultados informado pela API`() = runTest(mainRule.testDispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertEquals(60, viewModel.content.totalCount)
+        assertEquals(20, viewModel.content.characters.size)
+    }
 }

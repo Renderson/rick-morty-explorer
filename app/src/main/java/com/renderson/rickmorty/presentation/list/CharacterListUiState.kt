@@ -17,6 +17,8 @@ sealed interface CharacterListUiState {
         val query: String,
         val characters: List<Character>,
         val status: CharacterStatus? = null,
+        /** Total de personagens para a busca/filtro, segundo a API (não só os já carregados). */
+        val totalCount: Int = characters.size,
         val isLoadingMore: Boolean = false,
         val loadMoreError: AppError? = null,
         val endReached: Boolean = false,

@@ -15,6 +15,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import com.renderson.rickmorty.R
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Surface
@@ -22,8 +25,8 @@ import com.renderson.rickmorty.core.ui.theme.RickMortyTheme
 import com.renderson.rickmorty.presentation.common.ThemePreviews
 
 /**
- * Coração de favorito. [characterName] entra na descrição de acessibilidade
- * ("Adicionar Rick Sanchez aos favoritos").
+ * Coração de favorito. Para o TalkBack o rótulo é fixo ("Favoritar Rick Sanchez") e o estado
+ * vem à parte ("Nos favoritos" / "Fora dos favoritos"), como num interruptor.
  */
 @Composable
 fun FavoriteButton(
@@ -32,10 +35,15 @@ fun FavoriteButton(
     characterName: String,
     modifier: Modifier = Modifier,
 ) {
+    val label = stringResource(R.string.favorite_label, characterName)
+    val state = stringResource(if (isFavorite) R.string.favorite_state_on else R.string.favorite_state_off)
     IconToggleButton(
         checked = isFavorite,
         onCheckedChange = { onToggle() },
-        modifier = modifier,
+        modifier = modifier.semantics {
+            contentDescription = label
+            stateDescription = state
+        },
     ) {
         AnimatedContent(
             targetState = isFavorite,
@@ -44,11 +52,7 @@ fun FavoriteButton(
         ) { favorite ->
             Icon(
                 imageVector = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                contentDescription = if (favorite) {
-                    stringResource(R.string.favorite_remove, characterName)
-                } else {
-                    stringResource(R.string.favorite_add, characterName)
-                },
+                contentDescription = null,
                 tint = if (favorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

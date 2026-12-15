@@ -15,6 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -43,14 +45,18 @@ fun StatusLabel(
     supportingText: String? = null,
 ) {
     val label = stringResource(status.labelRes)
+    val text = if (supportingText.isNullOrBlank()) label else "$label · $supportingText"
     Row(
-        modifier = modifier,
+        // Lido como "Vivo, Human" (sem o separador visual).
+        modifier = modifier.clearAndSetSemantics {
+            contentDescription = if (supportingText.isNullOrBlank()) label else "$label, $supportingText"
+        },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         StatusDot(status)
         Text(
-            text = if (supportingText.isNullOrBlank()) label else "$label · $supportingText",
+            text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,

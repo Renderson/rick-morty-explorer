@@ -22,7 +22,7 @@ Marque cada etapa ao concluir. Cada etapa = 1 commit (ou o indicado).
   `feat(data): persist favorites with Room` + `feat(favorites): toggle favorite and favorites screen`
 - [x] **8. Robustez** Rotação/ciclo de vida, cancelamento de busca, previews, `contentDescription`.
   `refactor: harden state handling and lifecycle behavior`
-- [ ] **9. Opcionais (se sobrar tempo, um commit cada)** filtro por status; cache offline da última lista;
+- [x] **9. Opcionais (se sobrar tempo, um commit cada)** filtro por status; cache offline da última lista;
   acessibilidade (TalkBack, fontes ampliadas).
 - [ ] **10. Entrega** README final (como rodar, decisões e trade-offs, limitações, próximos passos); opcional CI.
   `docs: finalize README with decisions and limitations`

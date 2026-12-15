@@ -16,7 +16,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.renderson.rickmorty.R
@@ -34,6 +37,8 @@ fun CharacterCard(
     onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Com o foco no card, o favorito também fica no menu de ações do TalkBack.
+    val favoriteAction = stringResource(if (isFavorite) R.string.favorite_action_remove else R.string.favorite_action_add)
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -42,7 +47,15 @@ fun CharacterCard(
                 role = Role.Button,
                 onClickLabel = stringResource(R.string.action_open_details),
                 onClick = onClick,
-            ),
+            )
+            .semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction(favoriteAction) {
+                        onToggleFavorite()
+                        true
+                    },
+                )
+            },
         shape = CardShape,
     ) {
         Row(
@@ -63,7 +76,8 @@ fun CharacterCard(
                 Text(
                     text = character.name,
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
+                    // Duas linhas para nomes longos com fonte ampliada.
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 StatusLabel(status = character.status, supportingText = character.species)

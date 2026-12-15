@@ -29,7 +29,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -140,6 +144,10 @@ fun CharacterListContent(
                                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                                     )
                                 }
+                                ResultCount(
+                                    count = state.totalCount,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                )
                                 CharacterList(
                                     state = state,
                                     onCharacterClick = onCharacterClick,
@@ -153,6 +161,17 @@ fun CharacterListContent(
             }
         }
     }
+}
+
+/** "826 personagens": anunciado pelo TalkBack a cada nova busca ou filtro. */
+@Composable
+private fun ResultCount(count: Int, modifier: Modifier = Modifier) {
+    Text(
+        text = pluralStringResource(R.plurals.list_result_count, count, count),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 @Composable
