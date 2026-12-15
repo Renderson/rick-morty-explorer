@@ -401,4 +401,27 @@ class CharacterListViewModelTest {
         viewModel.onStatusFilterChange(null)
         assertNull(savedState.get<String>("status"))
     }
+
+    @Test
+    fun `lista salva vira Content desatualizado sem paginacao`() = runTest(mainRule.testDispatcher) {
+        repository.pageHandler = {
+            AppResult.Success(page(1).copy(nextPage = null, staleBecause = AppError.Network))
+        }
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        val content = viewModel.content
+        assertEquals(AppError.Network, content.staleBecause)
+        assertTrue(content.endReached)
+
+        viewModel.onLoadMore()
+        advanceUntilIdle()
+        assertEquals(1, repository.calls.size)
+
+        repository.pageHandler = { AppResult.Success(page(it.page)) }
+        viewModel.onRetry()
+        advanceUntilIdle()
+        assertNull(viewModel.content.staleBecause)
+        assertTrue(viewModel.content.canLoadMore)
+    }
 }

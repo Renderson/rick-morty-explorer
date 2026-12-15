@@ -22,6 +22,8 @@ sealed interface CharacterListUiState {
         val endReached: Boolean = false,
         /** Ids favoritados (vêm do banco local, combinados com a lista remota). */
         val favoriteIds: Set<Int> = emptySet(),
+        /** Não nulo quando a lista veio do cache porque a rede falhou com esse erro. */
+        val staleBecause: AppError? = null,
     ) : CharacterListUiState {
         val canLoadMore: Boolean get() = !endReached && !isLoadingMore && loadMoreError == null
     }

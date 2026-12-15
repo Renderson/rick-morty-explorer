@@ -139,6 +139,7 @@ class CharacterListViewModel @Inject constructor(
             status = status,
             characters = first.characters.distinctBy { it.id },
             endReached = nextPage == null,
+            staleBecause = first.staleBecause,
         )
         emit(content)
 

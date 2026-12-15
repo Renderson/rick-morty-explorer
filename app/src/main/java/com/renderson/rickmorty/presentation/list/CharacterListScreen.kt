@@ -50,6 +50,7 @@ import com.renderson.rickmorty.presentation.common.components.ErrorView
 import com.renderson.rickmorty.presentation.common.components.LoadingFooter
 import com.renderson.rickmorty.presentation.common.components.LoadingView
 import com.renderson.rickmorty.presentation.common.components.MessageView
+import com.renderson.rickmorty.presentation.common.components.StaleDataBanner
 import com.renderson.rickmorty.presentation.common.components.fullWidthItem
 import kotlinx.coroutines.flow.filter
 import com.renderson.rickmorty.presentation.common.message
@@ -131,13 +132,22 @@ fun CharacterListContent(
                     is CharacterListUiState.Content ->
                         // Nova busca ou filtro → novo estado de scroll (começa do topo).
                         key(state.query, state.status) {
-                            CharacterList(
-                                state = state,
-                                onCharacterClick = onCharacterClick,
-                                onLoadMore = onLoadMore,
-                                onRetryLoadMore = onRetryLoadMore,
-                                onToggleFavorite = onToggleFavorite,
-                            )
+                            Column {
+                                state.staleBecause?.let { error ->
+                                    StaleDataBanner(
+                                        reason = error.message(),
+                                        onRetry = onRetry,
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                    )
+                                }
+                                CharacterList(
+                                    state = state,
+                                    onCharacterClick = onCharacterClick,
+                                    onLoadMore = onLoadMore,
+                                    onRetryLoadMore = onRetryLoadMore,
+                                    onToggleFavorite = onToggleFavorite,
+                                )
+                            }
                         }
                 }
             }
@@ -306,6 +316,31 @@ private fun LoadingPreview() {
         CharacterListContent(
             state = CharacterListUiState.Loading,
             query = "rick",
+            statusFilter = null,
+            onQueryChange = {},
+            onStatusFilterChange = {},
+            onClearFilters = {},
+            onCharacterClick = {},
+            onRetry = {},
+            onLoadMore = {},
+            onRetryLoadMore = {},
+            onToggleFavorite = {},
+        )
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun StaleContentPreview() {
+    RickMortyTheme {
+        CharacterListContent(
+            state = CharacterListUiState.Content(
+                query = "",
+                characters = PreviewCharacters,
+                endReached = true,
+                staleBecause = AppError.Network,
+            ),
+            query = "",
             statusFilter = null,
             onQueryChange = {},
             onStatusFilterChange = {},

@@ -1,5 +1,6 @@
 package com.renderson.rickmorty.data.repository
 
+import com.renderson.rickmorty.core.common.Clock
 import com.renderson.rickmorty.data.local.dao.FavoriteDao
 import com.renderson.rickmorty.data.mapper.toDomain
 import com.renderson.rickmorty.data.mapper.toFavoriteEntity
@@ -34,9 +35,4 @@ class FavoritesRepositoryImpl @Inject constructor(
 
     override suspend fun toggleFavorite(character: Character): Boolean =
         dao.toggle(character.toFavoriteEntity(addedAt = clock.now()))
-}
-
-/** Fonte de tempo injetável (facilita testes determinísticos). */
-fun interface Clock {
-    fun now(): Long
 }

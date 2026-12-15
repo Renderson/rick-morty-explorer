@@ -3,6 +3,7 @@ package com.renderson.rickmorty.core.di
 import android.content.Context
 import androidx.room.Room
 import com.renderson.rickmorty.core.database.AppDatabase
+import com.renderson.rickmorty.data.local.dao.CharacterCacheDao
 import com.renderson.rickmorty.data.local.dao.FavoriteDao
 import dagger.Module
 import dagger.Provides
@@ -22,4 +23,7 @@ object DatabaseModule {
 
     @Provides
     fun provideFavoriteDao(database: AppDatabase): FavoriteDao = database.favoriteDao()
+
+    @Provides
+    fun provideCharacterCacheDao(database: AppDatabase): CharacterCacheDao = database.characterCacheDao()
 }

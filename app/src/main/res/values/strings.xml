@@ -55,6 +55,9 @@
     <string name="favorites_empty_title">Nenhum favorito ainda</string>
     <string name="favorites_empty_description">Toque no coração de um personagem para guardá-lo aqui. Os favoritos ficam disponíveis mesmo sem internet.</string>
 
+    <!-- Cache offline -->
+    <string name="stale_title">Mostrando dados salvos</string>
+
     <!-- Erros -->
     <string name="error_title">Não foi possível carregar</string>
     <string name="error_network">Sem conexão com a internet. Verifique sua rede e tente de novo.</string>

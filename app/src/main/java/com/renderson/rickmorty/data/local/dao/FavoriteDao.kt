@@ -24,6 +24,9 @@ interface FavoriteDao {
     @Query("SELECT EXISTS(SELECT 1 FROM favorite_characters WHERE id = :id)")
     suspend fun isFavorite(id: Int): Boolean
 
+    @Query("SELECT * FROM favorite_characters WHERE id = :id")
+    suspend fun getById(id: Int): FavoriteCharacterEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: FavoriteCharacterEntity)
 
