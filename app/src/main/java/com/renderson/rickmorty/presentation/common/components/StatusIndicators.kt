@@ -1,0 +1,76 @@
+package com.renderson.rickmorty.presentation.common.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.renderson.rickmorty.domain.model.CharacterStatus
+import com.renderson.rickmorty.presentation.common.color
+import com.renderson.rickmorty.presentation.common.labelRes
+
+/** Bolinha colorida do status (decorativa: o texto do status sempre acompanha). */
+@Composable
+fun StatusDot(status: CharacterStatus, modifier: Modifier = Modifier, size: Dp = 8.dp) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .background(status.color, CircleShape),
+    )
+}
+
+/** Linha "● Vivo · Human": status com texto complementar opcional, para listas. */
+@Composable
+fun StatusLabel(
+    status: CharacterStatus,
+    modifier: Modifier = Modifier,
+    supportingText: String? = null,
+) {
+    val label = stringResource(status.labelRes)
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        StatusDot(status)
+        Text(
+            text = if (supportingText.isNullOrBlank()) label else "$label · $supportingText",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Status em destaque (pílula), para o detalhe. */
+@Composable
+fun StatusBadge(status: CharacterStatus, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            StatusDot(status, size = 10.dp)
+            Text(text = stringResource(status.labelRes), style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}

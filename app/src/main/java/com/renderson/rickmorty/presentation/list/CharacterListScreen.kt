@@ -17,23 +17,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.PersonSearch
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -45,9 +40,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.renderson.rickmorty.R
 import com.renderson.rickmorty.core.common.AppError
 import com.renderson.rickmorty.core.ui.theme.RickMortyTheme
-import com.renderson.rickmorty.presentation.common.ErrorView
-import com.renderson.rickmorty.presentation.common.LoadingView
-import com.renderson.rickmorty.presentation.common.MessageView
+import com.renderson.rickmorty.presentation.common.components.AppTopBar
+import com.renderson.rickmorty.presentation.common.components.ErrorFooter
+import com.renderson.rickmorty.presentation.common.components.ErrorView
+import com.renderson.rickmorty.presentation.common.components.LoadingFooter
+import com.renderson.rickmorty.presentation.common.components.LoadingView
+import com.renderson.rickmorty.presentation.common.components.MessageView
 import com.renderson.rickmorty.presentation.common.message
 
 @Composable
@@ -72,7 +70,6 @@ fun CharacterListScreen(
 }
 
 /** Tela stateless: recebe estado e callbacks (facilita previews e testes de UI). */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CharacterListContent(
     state: CharacterListUiState,
@@ -86,7 +83,7 @@ fun CharacterListContent(
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.title_characters)) }) },
+        topBar = { AppTopBar(title = stringResource(R.string.title_characters)) },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -187,32 +184,12 @@ private fun CharacterList(
         }
         when {
             state.isLoadingMore -> item(key = "footer-loading", contentType = "footer") {
-                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
+                LoadingFooter()
             }
             state.loadMoreError != null -> item(key = "footer-error", contentType = "footer") {
-                LoadMoreError(error = state.loadMoreError, onRetry = onRetryLoadMore)
+                ErrorFooter(message = state.loadMoreError.message(), onRetry = onRetryLoadMore)
             }
         }
-    }
-}
-
-@Composable
-private fun LoadMoreError(error: AppError, onRetry: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            text = error.message(),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-        )
-        OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
     }
 }
 

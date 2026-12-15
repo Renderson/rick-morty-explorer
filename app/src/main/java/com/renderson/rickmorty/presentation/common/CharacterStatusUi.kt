@@ -1,15 +1,7 @@
 package com.renderson.rickmorty.presentation.common
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.Box
 import com.renderson.rickmorty.R
 import com.renderson.rickmorty.core.ui.theme.StatusAlive
 import com.renderson.rickmorty.core.ui.theme.StatusDead
@@ -30,13 +22,3 @@ val CharacterStatus.color: Color
         CharacterStatus.DEAD -> StatusDead
         CharacterStatus.UNKNOWN -> StatusUnknown
     }
-
-/** Bolinha colorida do status (decorativa: o texto do status acompanha). */
-@Composable
-fun StatusDot(status: CharacterStatus, modifier: Modifier = Modifier, size: Dp = 8.dp) {
-    Box(
-        modifier = modifier
-            .size(size)
-            .background(status.color, CircleShape),
-    )
-}
