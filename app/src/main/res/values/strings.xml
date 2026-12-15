@@ -1,4 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Rick &amp; Morty Explorer</string>
+
+    <!-- Navegação -->
+    <string name="nav_characters">Personagens</string>
+    <string name="nav_favorites">Favoritos</string>
+    <string name="action_back">Voltar</string>
+
+    <!-- Títulos -->
+    <string name="title_characters">Personagens</string>
+    <string name="title_favorites">Favoritos</string>
+    <string name="title_detail">Detalhes</string>
+
+    <!-- Placeholders (removidos nas próximas etapas) -->
+    <string name="placeholder_list">A lista de personagens aparecerá aqui.</string>
+    <string name="placeholder_open_sample_detail">Abrir detalhe de exemplo</string>
+    <string name="placeholder_favorites">Seus personagens favoritos aparecerão aqui.</string>
+    <string name="placeholder_detail">Detalhes do personagem #%1$d</string>
 </resources>

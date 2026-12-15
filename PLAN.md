@@ -5,7 +5,7 @@ Marque cada etapa ao concluir. Cada etapa = 1 commit (ou o indicado).
 - [x] **0. Bootstrap** `chore: initialize repository with gitignore and README skeleton`
 - [x] **1. Build e dependências** `build: configure gradle version catalog and base dependencies`
   (pendente do usuário: gerar o Gradle wrapper e validar o Gradle Sync no Android Studio)
-- [ ] **2. Tema e navegação** Tema Material 3, `NavHost` com lista/detalhe/favoritos e bottom bar.
+- [x] **2. Tema e navegação** Tema Material 3, `NavHost` com lista/detalhe/favoritos e bottom bar.
   `feat(ui): add theme and navigation skeleton`
 - [ ] **3. Camada remota** `RickAndMortyApi` (`GET /character?page&name&status`, `GET /character/{id}`),
   DTOs serializáveis, módulo Hilt de rede. 404 em busca sem resultado = lista vazia. Testes com MockWebServer.
