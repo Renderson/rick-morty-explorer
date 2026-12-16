@@ -160,19 +160,6 @@ A UI pede a próxima página quando faltam 4 itens para o fim da lista.
 - **CI ainda não executada.** O workflow foi validado localmente com os mesmos comandos, mas ainda não
   rodou no GitHub.
 
-## O que faria com mais tempo
-
-- **Paging 3 com `RemoteMediator`**, com o Room como fonte única: paginação offline completa e
-  menos código de estado no ViewModel.
-- **Modularização** em `:core:*`, `:data` e `:feature:*`, com convention plugins.
-- **Nomes dos episódios**, com uma única chamada `/episode/1,2,3` e cache.
-- **Snackbar com "desfazer"** ao remover favorito, e atualizar a cópia do favorito quando o detalhe carrega online.
-- **Retry com backoff** para 429 e erros 5xx, e um monitor de conectividade para recarregar sozinho quando a rede voltar.
-- **Mais testes:** screenshot (Roborazzi ou Paparazzi), de navegação de ponta a ponta com `hilt-android-testing`,
-  e detekt/ktlint na CI.
-- **Desempenho:** Baseline Profile e Macrobenchmark para a rolagem da lista.
-- **Mais filtros** (espécie, gênero) e tradução para inglês.
-
 ## Processo
 
 O desenvolvimento seguiu o [`PLAN.md`](PLAN.md): uma etapa por commit, em Conventional Commits.
