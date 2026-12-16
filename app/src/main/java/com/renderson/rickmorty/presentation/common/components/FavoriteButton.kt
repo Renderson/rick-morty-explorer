@@ -30,10 +30,10 @@ import com.renderson.rickmorty.presentation.common.ThemePreviews
  */
 @Composable
 fun FavoriteButton(
-    isFavorite: Boolean,
-    onToggle: () -> Unit,
-    characterName: String,
     modifier: Modifier = Modifier,
+    isFavorite: Boolean,
+    characterName: String,
+    onToggle: () -> Unit
 ) {
     val label = stringResource(R.string.favorite_label, characterName)
     val state = stringResource(if (isFavorite) R.string.favorite_state_on else R.string.favorite_state_off)

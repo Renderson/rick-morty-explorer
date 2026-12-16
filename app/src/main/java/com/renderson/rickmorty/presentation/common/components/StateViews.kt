@@ -1,5 +1,6 @@
 package com.renderson.rickmorty.presentation.common.components
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -47,14 +48,15 @@ fun LoadingView(modifier: Modifier = Modifier) {
  * Mensagem centralizada com ícone e ação opcional; base para os estados vazio e de erro.
  * Rola quando não cabe (paisagem, fonte grande) e continua centralizada quando cabe.
  */
+@SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
 fun MessageView(
+    modifier: Modifier = Modifier,
     icon: ImageVector,
     title: String,
-    modifier: Modifier = Modifier,
     description: String? = null,
     actionLabel: String? = null,
-    onAction: (() -> Unit)? = null,
+    onAction: (() -> Unit)? = null
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         Column(

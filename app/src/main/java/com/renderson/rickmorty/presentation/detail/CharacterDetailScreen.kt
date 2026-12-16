@@ -1,5 +1,6 @@
 package com.renderson.rickmorty.presentation.detail
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -123,6 +124,7 @@ fun CharacterDetailContent(
  * Coluna única no celular em retrato; em telas largas (paisagem, tablet) a imagem fica
  * à esquerda e as informações à direita, cada lado com sua rolagem.
  */
+@SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
 private fun CharacterDetails(character: Character, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier = modifier) {
@@ -196,17 +198,17 @@ private val TwoPaneMinWidth = 600.dp
 private fun InfoCard(character: Character) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(vertical = 8.dp)) {
-            InfoRow(Icons.Outlined.Category, stringResource(R.string.detail_species), character.species)
+            InfoRow(icon = Icons.Outlined.Category, label = stringResource(R.string.detail_species), value = character.species)
             if (character.type.isNotBlank()) {
                 InfoDivider()
-                InfoRow(Icons.Outlined.Category, stringResource(R.string.detail_type), character.type)
+                InfoRow(icon = Icons.Outlined.Category, label = stringResource(R.string.detail_type), value = character.type)
             }
             InfoDivider()
-            InfoRow(Icons.Outlined.Wc, stringResource(R.string.detail_gender), genderLabel(character.gender))
+            InfoRow(icon = Icons.Outlined.Wc, label = stringResource(R.string.detail_gender), value = genderLabel(character.gender))
             InfoDivider()
-            InfoRow(Icons.Outlined.Public, stringResource(R.string.detail_origin), placeLabel(character.origin.name))
+            InfoRow(icon = Icons.Outlined.Public, label = stringResource(R.string.detail_origin), value = placeLabel(character.origin.name))
             InfoDivider()
-            InfoRow(Icons.Outlined.Place, stringResource(R.string.detail_location), placeLabel(character.location.name))
+            InfoRow(icon = Icons.Outlined.Place, label = stringResource(R.string.detail_location), value = placeLabel(character.location.name))
         }
     }
 }

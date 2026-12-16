@@ -23,13 +23,13 @@ import com.renderson.rickmorty.domain.model.Character
  */
 @Composable
 fun CharacterCardList(
+    modifier: Modifier = Modifier,
     characters: List<Character>,
     isFavorite: (Int) -> Boolean,
-    onCharacterClick: (Int) -> Unit,
-    onToggleFavorite: (Character) -> Unit,
-    modifier: Modifier = Modifier,
     state: LazyGridState = rememberLazyGridState(),
-    footer: LazyGridScope.() -> Unit = {},
+    onToggleFavorite: (Character) -> Unit,
+    onCharacterClick: (Int) -> Unit,
+    footer: LazyGridScope.() -> Unit = {}
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = CardMinWidth),

@@ -29,7 +29,11 @@ import com.renderson.rickmorty.presentation.common.ThemePreviews
 
 /** Bolinha colorida do status (decorativa: o texto do status sempre acompanha). */
 @Composable
-fun StatusDot(status: CharacterStatus, modifier: Modifier = Modifier, size: Dp = 8.dp) {
+fun StatusDot(
+    modifier: Modifier = Modifier,
+    status: CharacterStatus,
+    size: Dp = 8.dp
+) {
     Box(
         modifier = modifier
             .size(size)
@@ -40,8 +44,8 @@ fun StatusDot(status: CharacterStatus, modifier: Modifier = Modifier, size: Dp =
 /** Linha "● Vivo · Human": status com texto complementar opcional, para listas. */
 @Composable
 fun StatusLabel(
-    status: CharacterStatus,
     modifier: Modifier = Modifier,
+    status: CharacterStatus,
     supportingText: String? = null,
 ) {
     val label = stringResource(status.labelRes)
@@ -54,7 +58,7 @@ fun StatusLabel(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        StatusDot(status)
+        StatusDot(status = status)
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
@@ -78,7 +82,7 @@ fun StatusBadge(status: CharacterStatus, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            StatusDot(status, size = 10.dp)
+            StatusDot(status = status, size = 10.dp)
             Text(text = stringResource(status.labelRes), style = MaterialTheme.typography.labelLarge)
         }
     }

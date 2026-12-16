@@ -53,7 +53,7 @@ fun StatusFilterRow(
                 selected = selected == status,
                 // Tocar no chip já selecionado volta para "Todos".
                 onClick = { onSelect(if (selected == status) null else status) },
-                leadingIcon = { StatusDot(status) },
+                leadingIcon = { StatusDot(status = status) },
             )
         }
     }

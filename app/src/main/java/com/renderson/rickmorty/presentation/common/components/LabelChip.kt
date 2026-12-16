@@ -15,7 +15,7 @@ import com.renderson.rickmorty.presentation.common.ThemePreviews
 
 /** Etiqueta compacta não clicável (ex.: número de episódio). */
 @Composable
-fun LabelChip(text: String, modifier: Modifier = Modifier) {
+fun LabelChip(modifier: Modifier = Modifier, text: String) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(8.dp),

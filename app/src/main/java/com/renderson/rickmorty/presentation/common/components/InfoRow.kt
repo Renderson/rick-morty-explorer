@@ -26,10 +26,10 @@ import com.renderson.rickmorty.presentation.common.ThemePreviews
 /** Linha de informação com ícone, rótulo e valor (lidos juntos pelo TalkBack). */
 @Composable
 fun InfoRow(
+    modifier: Modifier = Modifier,
     icon: ImageVector,
     label: String,
-    value: String,
-    modifier: Modifier = Modifier,
+    value: String
 ) {
     Row(
         modifier = modifier

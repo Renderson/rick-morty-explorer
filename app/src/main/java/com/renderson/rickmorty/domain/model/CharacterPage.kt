@@ -13,7 +13,6 @@ data class CharacterPage(
     val staleBecause: AppError? = null,
 ) {
     val hasNextPage: Boolean get() = nextPage != null
-    val isStale: Boolean get() = staleBecause != null
 
     companion object {
         val EMPTY = CharacterPage(characters = emptyList(), nextPage = null, totalCount = 0)

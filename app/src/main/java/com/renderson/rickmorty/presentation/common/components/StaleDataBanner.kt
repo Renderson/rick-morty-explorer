@@ -27,9 +27,9 @@ import com.renderson.rickmorty.presentation.common.ThemePreviews
 /** Aviso de que o conteúdo exibido veio do cache porque a rede falhou ([reason]). */
 @Composable
 fun StaleDataBanner(
-    reason: String,
-    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    reason: String,
+    onRetry: () -> Unit
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),

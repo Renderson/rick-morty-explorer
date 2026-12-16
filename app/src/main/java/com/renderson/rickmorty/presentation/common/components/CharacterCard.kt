@@ -31,11 +31,11 @@ import com.renderson.rickmorty.presentation.common.ThemePreviews
 /** Card de personagem usado na lista e nos favoritos: imagem, nome, status e coração. */
 @Composable
 fun CharacterCard(
+    modifier: Modifier = Modifier,
     character: Character,
     isFavorite: Boolean,
     onClick: () -> Unit,
-    onToggleFavorite: () -> Unit,
-    modifier: Modifier = Modifier,
+    onToggleFavorite: () -> Unit
 ) {
     // Com o foco no card, o favorito também fica no menu de ações do TalkBack.
     val favoriteAction = stringResource(if (isFavorite) R.string.favorite_action_remove else R.string.favorite_action_add)

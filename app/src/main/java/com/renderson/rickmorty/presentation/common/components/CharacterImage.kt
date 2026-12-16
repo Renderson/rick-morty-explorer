@@ -24,10 +24,10 @@ import coil.request.ImageRequest
  */
 @Composable
 fun CharacterImage(
+    modifier: Modifier = Modifier,
     imageUrl: String?,
     contentDescription: String?,
-    modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(12.dp),
+    shape: Shape = RoundedCornerShape(12.dp)
 ) {
     val fallback = rememberVectorPainter(Icons.Outlined.Person)
     AsyncImage(
